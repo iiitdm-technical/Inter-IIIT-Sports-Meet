@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import SiteChrome from '@/components/SiteChrome';
 import Footer from "@/components/Footer";
+import DeadlinePopup from "@/components/DeadlinePopup";
 
 // Display face for headings, numbers and labels; Manrope for reading text.
 const displayFont = Barlow_Condensed({
@@ -76,6 +77,7 @@ export default function RootLayout({ children }) {
           {children}
         </main>
         <SiteChrome><Footer /></SiteChrome>
+        <SiteChrome><DeadlinePopup /></SiteChrome>
       </body>
     </html>
   );
