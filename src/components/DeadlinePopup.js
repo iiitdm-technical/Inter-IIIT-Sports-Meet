@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import useModalFocus from "@/components/useModalFocus";
 
-// Registration closes at the end of 30 November 2026, Indian time.
+// Contingent lists are due by the end of 30 November 2026, Indian time; payment may follow later.
 const DEADLINE = Date.parse("2026-11-30T23:59:59+05:30");
 const SEEN_KEY = "deadline-popup-2026-11-30";
 
@@ -17,7 +17,7 @@ function dayWord(now) {
   return "on 30 November";
 }
 
-/** A one-per-visit reminder of the registration deadline; gone once it passes. */
+/** A once-per-visit reminder of the contingent list deadline; gone once it passes. */
 export default function DeadlinePopup() {
   const [open, setOpen] = useState(false);
   const [when, setWhen] = useState("");
@@ -62,15 +62,15 @@ export default function DeadlinePopup() {
         <div className="px-6 pb-6 pt-5 sm:px-8 sm:pb-8">
           <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-gold-text">Announcement</p>
           <h2 id="deadline-title" className="mt-2 font-display text-[2.1rem] font-extrabold uppercase leading-[0.95] text-ink">
-            Registration closes {when}
+            Contingent list due {when}
           </h2>
           <p className="mt-4 text-[0.98rem] leading-relaxed text-ink-soft">
-            The last date to register and pay is <strong className="text-ink">30 November 2026</strong>. Save your
-            roster and complete the payment by then.
+            Submitting your contingent list is <strong className="text-ink">mandatory by 30 November 2026</strong>.
+            Save your roster by then. Payment can be completed later.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link href="/register" onClick={close} className="btn btn-primary flex-1 justify-center" data-autofocus>
-              Register and pay
+              Submit contingent list
             </Link>
             <button type="button" onClick={close} className="btn flex-1 justify-center border border-line bg-transparent text-ink">
               Later
