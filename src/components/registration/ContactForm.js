@@ -6,7 +6,7 @@ import {
   TRAVEL_MODES, ARRIVAL_DATE_MIN, ARRIVAL_DATE_MAX, DEPARTURE_DATE_MIN, DEPARTURE_DATE_MAX,
   RAILWAY_STATIONS, BUS_TERMINALS, CHENNAI_AIRPORT, arrivalPointForMode,
 } from "@/lib/registration/arrival";
-import { STAFF_MIN, totalTravelling } from "@/lib/registration/contingent";
+import { STAFF_MIN, STAFF_MAX, totalTravelling } from "@/lib/registration/contingent";
 
 const fieldClass = "w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-muted/70 transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20";
 const labelClass = "mb-1.5 block text-sm font-semibold text-ink";
@@ -384,13 +384,14 @@ export default function ContactForm({ contactDetails, onChange, studentCounts = 
               inputMode="numeric"
               required
               min={STAFF_MIN}
+              max={STAFF_MAX}
               step={1}
               value={contactDetails.staffCount ?? ""}
               onChange={(e) => handleChange("staffCount", e.target.value)}
               className={fieldClass}
               aria-describedby="contact-staff-count-help"
             />
-            <p id="contact-staff-count-help" className="meta mt-1.5">At least {STAFF_MIN}, including a permanent staff member. Usually 3: 2 officials and 1 supporting staff.</p>
+            <p id="contact-staff-count-help" className="meta mt-1.5">{STAFF_MIN} to {STAFF_MAX}: up to 2 officials and 1 supporting staff, including a permanent staff member.</p>
           </div>
         </div>
         <p className="mt-4 rounded-control border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink" aria-live="polite">

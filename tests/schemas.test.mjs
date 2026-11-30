@@ -302,11 +302,10 @@ describe("sports secretaries and contingent", () => {
     assert.equal(isPersonalEmail(" X@GMAIL.COM "), true);
   });
 
-  test("accompanying staff is a whole number of at least 1, with no upper limit", () => {
+  test("accompanying staff is a whole number from 1 to 3 (rulebook XII(g))", () => {
     assert.equal(parse({ staffCount: "1" }).data?.contactDetails.staffCount, 1);
     assert.equal(parse({ staffCount: 3 }).success, true);
-    assert.equal(parse({ staffCount: "6" }).success, true);
-    for (const bad of ["0", "1.5", "two", -1]) assert.equal(parse({ staffCount: bad }).success, false, String(bad));
+    for (const bad of ["0", "1.5", "two", -1, 4, "6"]) assert.equal(parse({ staffCount: bad }).success, false, String(bad));
   });
 
   test("boys and girls are counted once per student", () => {

@@ -4,9 +4,10 @@
  * girls are counted from the roster, so they always match the fee.
  */
 
-// A permanent staff member must accompany the contingent. There is no upper
-// limit; contingents usually bring about 3 (2 officials, 1 supporting staff).
+// Rulebook XII(g): at most 2 officials and 1 supporting staff accompany the
+// contingent, and a permanent staff member must be among them.
 export const STAFF_MIN = 1;
+export const STAFF_MAX = 3;
 
 // Secretaries must give their institute email, not a personal mailbox.
 const PERSONAL_EMAIL_DOMAINS = [

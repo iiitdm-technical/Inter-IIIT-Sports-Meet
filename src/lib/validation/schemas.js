@@ -3,7 +3,7 @@ import {
   TRAVEL_MODES, ARRIVAL_DATE_MIN, ARRIVAL_DATE_MAX, DEPARTURE_DATE_MIN, DEPARTURE_DATE_MAX, formatTravelDate,
   CHENNAI_AIRPORT,
 } from "../registration/arrival.js";
-import { STAFF_MIN, isPersonalEmail, countByGender } from "../registration/contingent.js";
+import { STAFF_MIN, STAFF_MAX, isPersonalEmail, countByGender } from "../registration/contingent.js";
 import { normalizeRoll, normalizeName } from "../registration/identity.js";
 
 /**
@@ -118,7 +118,8 @@ export const contactDetailsSchema = z.object({
   staffCount: z.preprocess(
     (value) => (value === "" || value == null ? undefined : Number(value)),
     z.number({ error: "Number of accompanying staff is required" }).int("Number of accompanying staff must be a whole number")
-      .min(STAFF_MIN, `At least ${STAFF_MIN} accompanying staff member is required`),
+      .min(STAFF_MIN, `At least ${STAFF_MIN} accompanying staff member is required`)
+      .max(STAFF_MAX, `At most ${STAFF_MAX} accompanying staff are allowed: 2 officials and 1 supporting staff`),
   ),
   notes: z.string().trim().max(1000, "Other notes are too long").optional().default(""),
 }).superRefine((details, ctx) => {
