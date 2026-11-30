@@ -5,7 +5,7 @@ import { getDb } from "../../db/index.js";
 import { users, registrations, registrationDrafts, students, studentEventParticipations, paymentTransactions } from "../../db/schema.js";
 import { headProof } from "../storage/index.js";
 import { registrationSubmitSchema, paymentSubmitSchema } from "../validation/schemas.js";
-import { countByGender } from "./contingent.js";
+import { STAFF_MAX, countByGender } from "./contingent.js";
 import { validateRegistrationRules } from "../validation/rules.js";
 import { buildEditableDraft, createRosterVersion } from "./roster-version.js";
 import { describeEarlierPayment, listEarlierPayments, sumEarlierPayments } from "./earlier-payments.js";
@@ -282,6 +282,14 @@ export async function submitPayment(iiitCode, rawPayload, username) {
 
   if (reg.status !== "payment_pending") {
     const error = new Error(`Registration is in an invalid state: ${reg.status}.`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Lists saved while there was no cap (28 Oct to 30 Nov 2026) can carry more
+  // staff than the rulebook allows; they must be corrected before payment.
+  if (reg.staffCount != null && reg.staffCount > STAFF_MAX) {
+    const error = new Error(`Your contingent lists ${reg.staffCount} accompanying staff. The rulebook allows at most ${STAFF_MAX} (2 officials and 1 supporting staff). Use Edit roster / teams to correct it, then submit payment.`);
     error.statusCode = 400;
     throw error;
   }

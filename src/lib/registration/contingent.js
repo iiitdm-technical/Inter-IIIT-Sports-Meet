@@ -5,7 +5,8 @@
  */
 
 // Rulebook XII(g): at most 2 officials and 1 supporting staff accompany the
-// contingent, and a permanent staff member must be among them.
+// contingent, and a permanent staff member must be among them. Do not lift
+// this cap without the organizers; tests/schemas.test.mjs guards it.
 export const STAFF_MIN = 1;
 export const STAFF_MAX = 3;
 

@@ -7,6 +7,7 @@ import RegistrationSteps from "./RegistrationSteps";
 import RosterSummary from "./RosterSummary";
 import { formatRupees, getPaymentBalance } from "@/lib/registration/labels";
 import { GLOBAL_RULES } from "@/lib/sports/config";
+import { STAFF_MAX } from "@/lib/registration/contingent";
 
 const EMPTY_PAYMENT_DETAILS = {
   transactionDate: "",
@@ -57,6 +58,8 @@ export default function PaymentPending({ iiitCode, registrationData, onEditRoste
   const { total: totalFee, paidEarlier, balance, refund } = getPaymentBalance(uniqueStudentsCount, registrationData.paidEarlier);
   const totalPayable = balance;
   const nothingDue = paidEarlier > 0 && balance === 0;
+  // Lists saved while there was no staff cap must be corrected before payment.
+  const tooManyStaff = registration.staffCount != null && registration.staffCount > STAFF_MAX;
 
   const validatePayment = () => {
     const errors = {};
@@ -83,7 +86,7 @@ export default function PaymentPending({ iiitCode, registrationData, onEditRoste
       setTimeout(() => document.querySelector("[aria-invalid='true']")?.focus(), 0);
       return;
     }
-    if (uploadBusy || isSubmitting) return;
+    if (uploadBusy || isSubmitting || tooManyStaff) return;
 
     setIsSubmitting(true);
     try {
@@ -123,7 +126,7 @@ export default function PaymentPending({ iiitCode, registrationData, onEditRoste
 
   // After the first submit attempt, errors update as the coordinator fixes them.
   const paymentErrors = attempted ? validatePayment() : {};
-  const canFinalSubmit = !uploadBusy && !isSubmitting;
+  const canFinalSubmit = !uploadBusy && !isSubmitting && !tooManyStaff;
 
   return (
     <div className="min-h-screen bg-ivory pb-20">
@@ -147,6 +150,14 @@ export default function PaymentPending({ iiitCode, registrationData, onEditRoste
               <p className="mt-3 max-w-2xl text-[15px] text-ink-soft">
                 Your roster of {uniqueStudentsCount} {uniqueStudentsCount === 1 ? "student" : "students"} is saved and remains editable until you submit payment details and the receipt. The total payable is <strong className="text-ink">{formatRupees(totalPayable)}</strong>, including {GLOBAL_RULES.REGISTRATION_GST_PERCENT}% GST and the refundable caution deposit. Complete payment on the portal, then submit the transaction date, reference, and receipt below.
               </p>
+            )}
+            {tooManyStaff && (
+              <div role="alert" className="mt-4 rounded-card border border-red-200 bg-red-50 p-4">
+                <h2 className="text-sm font-bold text-red-800">Correct your accompanying staff before paying</h2>
+                <p className="mt-1 text-sm text-red-700">
+                  Your contingent lists <strong>{registration.staffCount}</strong> accompanying staff. As per the rulebook, at most {STAFF_MAX} may accompany the contingent: 2 officials (Faculty In-Charge for Sports / Sports Officers / PTIs) and 1 supporting staff, including a permanent staff member. Use <strong>Edit roster / teams</strong>, set the staff to {STAFF_MAX} or fewer and submit the list again. Payment opens after that.
+                </p>
+              </div>
             )}
             <button type="button" onClick={onEditRoster} disabled={isSubmitting || uploadBusy} className="btn btn-outline mt-4">Edit roster / teams</button>
             <p className="meta mt-2">Changes to the student count will recalculate your payment total. Check your final roster before paying.</p>
