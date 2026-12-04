@@ -200,6 +200,10 @@ export default function AdminDashboardPage() {
         }
 
         setCurrentUser(authData.user);
+        const requestedTab = new URLSearchParams(window.location.search).get("tab");
+        if (requestedTab === "checkin" || requestedTab === "print") {
+          setActiveTab(requestedTab);
+        }
 
         // Load each panel independently so one failure does not hide the rest.
         const failures = [];
@@ -477,7 +481,7 @@ export default function AdminDashboardPage() {
 
         {/* Tab Nav */}
         <div role="tablist" aria-label="Dashboard sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["checkin", "Check-in"], ["print", "Print IDs"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
+          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
             <button
               key={tab}
               type="button"
