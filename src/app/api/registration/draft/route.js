@@ -74,7 +74,7 @@ export async function GET() {
 export async function PUT(request) {
   try {
     const session = await requireAuth(["iiit"]);
-    assertRegistrationOpen();
+    assertRegistrationOpen(session.iiitCode);
     await enforce(`draft:${session.userId}`, LIMITS.draftSave, "Saving too often. Your draft is kept in this browser; it will sync shortly.");
     const contentLength = Number(request.headers.get("content-length"));
     if (contentLength > MAX_DRAFT_BYTES) {

@@ -154,7 +154,7 @@ async function replaceRosterRows(tx, registrationId, iiitCode, payload) {
 
 export async function submitRegistration(iiitCode, rawPayload, username) {
   const db = getDb();
-  assertRegistrationOpen();
+  assertRegistrationOpen(iiitCode);
 
   // 1. Zod input validation
   const parsed = registrationSubmitSchema.safeParse(rawPayload);

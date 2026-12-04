@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { getRegistrationForIIIT } from "@/lib/registration/service";
+import { getRegistrationClosesAt } from "@/lib/registration/deadline";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,8 @@ export async function GET() {
       registrationState = await getRegistrationForIIIT(session.iiitCode);
     }
 
+    const closesAt = getRegistrationClosesAt(session.role === "iiit" ? session.iiitCode : null);
+
     return NextResponse.json({
       authenticated: true,
       user: {
@@ -32,7 +35,7 @@ export async function GET() {
         iiitCode: session.iiitCode,
       },
       registration: registrationState,
-      registrationClosesAt: process.env.REGISTRATION_CLOSES_AT || null,
+      registrationClosesAt: closesAt ? closesAt.toISOString() : null,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Session check API error:", error);
