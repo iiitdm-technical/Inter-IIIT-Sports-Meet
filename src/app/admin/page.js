@@ -76,6 +76,7 @@ export default function AdminDashboardPage() {
   const [verificationError, setVerificationError] = useState("");
   const [verificationBusy, setVerificationBusy] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [excelDownloading, setExcelDownloading] = useState(false);
   const [entriesError, setEntriesError] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
 
@@ -256,6 +257,36 @@ export default function AdminDashboardPage() {
     document.body.removeChild(a);
   };
 
+  const downloadMasterExcel = async () => {
+    if (excelDownloading) return;
+    setExcelDownloading(true);
+    setLoadError("");
+    try {
+      const response = await fetch("/api/admin/students/excel");
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || "Could not download the master Excel sheet");
+      }
+      const blob = await response.blob();
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="([^"]+)"/i);
+      const filename = match?.[1] || `Inter-IIIT-Students-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Master Excel download error:", err);
+      setLoadError(err.message || "Could not download the master Excel sheet. Please try again.");
+    } finally {
+      setExcelDownloading(false);
+    }
+  };
+
   const handleLogout = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
@@ -404,7 +435,15 @@ export default function AdminDashboardPage() {
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={downloadMasterExcel}
+              disabled={excelDownloading}
+              className="btn btn-on-dark btn-sm whitespace-nowrap"
+            >
+              {excelDownloading ? "Preparing Excel…" : "Master Excel (.xlsx)"}
+            </button>
             <Link href="/admin/live" className="btn btn-accent btn-sm whitespace-nowrap">Live results</Link>
             <span className="hidden text-sm text-white/75 lg:block">
               Logged in as <strong className="font-semibold text-white">{currentUser?.displayName || currentUser?.email || currentUser?.username}</strong>
@@ -514,10 +553,18 @@ export default function AdminDashboardPage() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              onClick={downloadMasterExcel}
+              disabled={excelDownloading}
+              className="btn btn-primary btn-sm"
+            >
+              {excelDownloading ? "Preparing Excel…" : "Download Master Excel (.xlsx)"}
+            </button>
+            <button
+              type="button"
               onClick={() => downloadMasterCsv(false)}
               className="btn btn-outline btn-sm"
             >
-              Export All
+              Export All CSV
             </button>
             <button
               type="button"
