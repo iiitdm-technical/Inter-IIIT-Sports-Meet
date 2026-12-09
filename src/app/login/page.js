@@ -28,7 +28,10 @@ export default function LoginPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Login failed. Please check your credentials.");
       const role = data.user?.role;
-      router.push(role === "admin" ? "/admin" : role === "coordinator" ? "/admin/live" : "/register");
+      if (role === "coordinator") {
+        throw new Error("Live results management has moved to a separate application.");
+      }
+      router.push(role === "admin" ? "/admin" : "/register");
     } catch (err) {
       setError(err.message || "An unexpected error occurred during login.");
     } finally {

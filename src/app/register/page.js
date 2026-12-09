@@ -116,7 +116,7 @@ export default function RegisterPage() {
           return;
         }
         if (authData.user.role === "coordinator") {
-          router.push("/admin/live");
+          router.push("/login");
           return;
         }
         setUser(authData.user);
