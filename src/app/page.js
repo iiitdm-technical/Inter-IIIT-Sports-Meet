@@ -43,12 +43,12 @@ const homeGallery = [
 ];
 
 const sponsors = [
-  { name: 'Canara Bank', src: '/assets/sponsors/canara-bank.webp' },
-  { name: 'Punjab & Sind Bank', src: '/assets/sponsors/punjab-and-sind-bank.webp' },
-  { name: 'Bank of India', src: '/assets/sponsors/bank-of-india.webp' },
-  { name: 'Indian Overseas Bank', src: '/assets/sponsors/indian-overseas-bank.webp' },
-  { name: 'Punjab National Bank', src: '/assets/sponsors/punjab-national-bank.webp' },
-  { name: 'Bank of Baroda', src: '/assets/sponsors/bank-of-baroda.webp' },
+  { name: 'Canara Bank', branch: 'Kelambakkam', src: '/assets/sponsors/canara-bank.webp' },
+  { name: 'Punjab & Sind Bank', branch: 'Navalur', src: '/assets/sponsors/punjab-and-sind-bank.webp' },
+  { name: 'Bank of India', branch: 'East Tambaram', src: '/assets/sponsors/bank-of-india.webp' },
+  { name: 'Indian Overseas Bank', branch: 'Mambakkam', src: '/assets/sponsors/indian-overseas-bank.webp' },
+  { name: 'Bank of Baroda', branch: 'Tambaram', src: '/assets/sponsors/bank-of-baroda.webp' },
+  { name: 'Punjab National Bank', branch: 'Rathinamangalam', src: '/assets/sponsors/punjab-national-bank.webp' },
 ];
 
 function HomeGalleryScroller() {
@@ -279,15 +279,22 @@ export default function Home() {
             {sponsors.map((sponsor) => (
               <li
                 key={sponsor.src}
-                className="card card-interactive relative h-28 overflow-hidden bg-white sm:h-36 md:h-40"
+                className="card card-interactive flex flex-col overflow-hidden bg-white"
               >
-                <Image
-                  src={sponsor.src}
-                  alt={sponsor.name}
-                  fill
-                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 380px"
-                  className="object-contain p-4 sm:p-6 md:p-7"
-                />
+                <div className="relative h-24 w-full sm:h-32 md:h-36">
+                  <Image
+                    src={sponsor.src}
+                    alt={`${sponsor.name}, ${sponsor.branch} Branch`}
+                    fill
+                    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 380px"
+                    className="object-contain p-4 sm:p-6"
+                  />
+                </div>
+                <div className="border-t border-line bg-ivory/60 px-3 py-2 text-center sm:px-4 sm:py-2.5">
+                  <span className="text-xs font-semibold text-ink-soft sm:text-sm">
+                    Branch: <span className="text-ink">{sponsor.branch}</span>
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
