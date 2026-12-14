@@ -42,6 +42,14 @@ const homeGallery = [
   { src: '/assets/gallery/gallery-06.jpg', alt: 'Championship atmosphere' },
 ];
 
+const sponsors = [
+  { name: 'Canara Bank', src: '/assets/sponsors/canara-bank.webp' },
+  { name: 'Punjab & Sind Bank', src: '/assets/sponsors/punjab-and-sind-bank.webp' },
+  { name: 'Bank of India', src: '/assets/sponsors/bank-of-india.webp' },
+  { name: 'Indian Overseas Bank', src: '/assets/sponsors/indian-overseas-bank.webp' },
+  { name: 'Punjab National Bank', src: '/assets/sponsors/punjab-national-bank.webp' },
+];
+
 function HomeGalleryScroller() {
   const scrollerRef = useRef(null);
 
@@ -392,11 +400,10 @@ export default function Home() {
             <p className="eyebrow">Partners &amp; sponsors</p>
             <h2 className="heading-section mt-3 text-[clamp(1.85rem,3vw,2.5rem)]">Our supporters</h2>
           </div>
-          {/* TODO: confirm the 2026 supporters with the organisers and give each logo its sponsor's name as alt text. */}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            {[1, 2, 3, 4, 5].map((num) => (
-              <li key={num} className="relative h-20 rounded-card border border-line bg-paper">
-                <Image src={`/assets/sponsors/sponsor-0${num}.png`} alt="" fill sizes="(max-width: 640px) 45vw, 180px" className="object-contain p-4" />
+            {sponsors.map((sponsor) => (
+              <li key={sponsor.src} className="relative h-20 rounded-card border border-line bg-white">
+                <Image src={sponsor.src} alt={sponsor.name} fill sizes="(max-width: 640px) 45vw, 180px" className="object-contain p-3" />
               </li>
             ))}
           </ul>
