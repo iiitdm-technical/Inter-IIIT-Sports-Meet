@@ -21,6 +21,24 @@ export async function getAdminAccounts() {
 }
 
 /**
+ * Minimal list of submitted IIITs for the Check-in institute filter dropdown.
+ * Exposes no contact details, payment information, or receipts.
+ */
+export async function getCheckInInstitutes() {
+  const db = getDb();
+  return db
+    .select({
+      iiitCode: registrations.iiitCode,
+      iiitName: registrations.iiitName,
+      totalStudentsCount: registrations.totalStudentsCount,
+      isSubmitted: sql`true`.mapWith(() => true),
+    })
+    .from(registrations)
+    .where(inArray(registrations.status, ["payment_pending", "submitted"]))
+    .orderBy(registrations.iiitName);
+}
+
+/**
  * Get list of all IIIT registrations with submission status, counts, and payment info
  */
 export async function getAdminRegistrationsOverview() {

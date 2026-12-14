@@ -5,7 +5,7 @@ import { getAdminFilteredStudents } from "@/lib/admin/service";
 
 export async function GET(request) {
   try {
-    await requireAuth(["admin"]);
+    await requireAuth(["admin", "checkin"]);
 
     const { searchParams } = new URL(request.url);
     const iiit = searchParams.get("iiit") || undefined;

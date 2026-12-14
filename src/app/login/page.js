@@ -31,7 +31,7 @@ export default function LoginPage() {
       if (role === "coordinator") {
         throw new Error("Live results management has moved to a separate application.");
       }
-      router.push(role === "admin" ? "/admin" : "/register");
+      router.push(role === "admin" || role === "checkin" ? "/admin" : "/register");
     } catch (err) {
       setError(err.message || "An unexpected error occurred during login.");
     } finally {

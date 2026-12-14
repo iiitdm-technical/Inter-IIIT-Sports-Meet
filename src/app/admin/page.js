@@ -191,12 +191,24 @@ export default function AdminDashboardPage() {
         const authData = await authRes.json();
 
         // Null-safe check and authorization
-        if (!authData || !authData.user || authData.user.role !== "admin") {
+        if (!authData || !authData.user || !["admin", "checkin"].includes(authData.user.role)) {
           router.push("/login");
           return;
         }
 
         setCurrentUser(authData.user);
+        if (authData.user.role === "checkin") {
+          setActiveTab("checkin");
+          try {
+            const instRes = await fetch("/api/admin/institutes");
+            if (!instRes.ok) throw new Error();
+            setRegistrationsOverview((await instRes.json()).data || []);
+          } catch {
+            setLoadError("Could not load institutes. Reload the page to try again.");
+          }
+          return;
+        }
+
         const requestedTab = new URLSearchParams(window.location.search).get("tab");
         if (requestedTab === "checkin" || requestedTab === "print") {
           setActiveTab(requestedTab);
@@ -411,6 +423,7 @@ export default function AdminDashboardPage() {
     );
   }
 
+  const isCheckInOnly = currentUser?.role === "checkin";
   const tableHead = "sticky top-0 z-[1] border-b border-line bg-ivory px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted";
   const filterLabel = "mb-1.5 block text-sm font-semibold text-ink";
   const filterControl = "w-full rounded-control border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 disabled:bg-ivory disabled:text-ink-muted";
@@ -425,21 +438,25 @@ export default function AdminDashboardPage() {
               <span aria-hidden="true">←</span> Home
             </Link>
             <div className="min-w-0 border-l border-white/20 pl-3 sm:pl-4">
-              <span className="block font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#e6c46a]" aria-hidden="true">Organizers</span>
+              <span className="block font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#e6c46a]" aria-hidden="true">
+                {isCheckInOnly ? "Registration desk" : "Organizers"}
+              </span>
               <h1 className="truncate font-display text-xl font-bold uppercase leading-tight tracking-wide text-white">
-                Admin Dashboard
+                {isCheckInOnly ? "Check-in Desk" : "Admin Dashboard"}
               </h1>
             </div>
           </div>
           <div className="flex items-center gap-3 sm:gap-4">
-            <button
-              type="button"
-              onClick={downloadMasterExcel}
-              disabled={excelDownloading}
-              className="btn btn-on-dark btn-sm whitespace-nowrap"
-            >
-              {excelDownloading ? "Preparing Excel…" : "Master Excel (.xlsx)"}
-            </button>
+            {!isCheckInOnly && (
+              <button
+                type="button"
+                onClick={downloadMasterExcel}
+                disabled={excelDownloading}
+                className="btn btn-on-dark btn-sm whitespace-nowrap"
+              >
+                {excelDownloading ? "Preparing Excel…" : "Master Excel (.xlsx)"}
+              </button>
+            )}
             <span className="hidden text-sm text-white/75 lg:block">
               Logged in as <strong className="font-semibold text-white">{currentUser?.displayName || currentUser?.email || currentUser?.username}</strong>
             </span>
@@ -514,8 +531,9 @@ export default function AdminDashboardPage() {
         {stats?.storage && <StorageCard storage={stats.storage} />}
 
         {/* Tab Nav */}
+        {!isCheckInOnly && (
         <div role="tablist" aria-label="Dashboard sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
+          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["checkin", "Check-in"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
             <button
               key={tab}
               type="button"
@@ -532,6 +550,7 @@ export default function AdminDashboardPage() {
             </button>
           ))}
         </div>
+        )}
 
         {/* Filter Controls and Export */}
         {(activeTab === "entries" || activeTab === "students") && (
@@ -880,10 +899,10 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Student Check-in Tab */}
-        {activeTab === "checkin" && (
+        {(isCheckInOnly || activeTab === "checkin") && (
           <CheckInPanel
             registrationsOverview={registrationsOverview}
-            onCheckInSuccess={() => {
+            onCheckInSuccess={isCheckInOnly ? undefined : () => {
               refreshStats().catch(() => {});
             }}
           />

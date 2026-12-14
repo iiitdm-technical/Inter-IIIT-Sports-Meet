@@ -111,7 +111,7 @@ export default function RegisterPage() {
           router.push("/login");
           return;
         }
-        if (authData.user.role === "admin") {
+        if (authData.user.role === "admin" || authData.user.role === "checkin") {
           router.push("/admin");
           return;
         }

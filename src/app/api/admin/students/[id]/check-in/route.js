@@ -15,7 +15,7 @@ const bodySchema = z.object({
 
 export async function POST(request, context) {
   try {
-    const admin = await requireAuth(["admin"]);
+    const admin = await requireAuth(["admin", "checkin"]);
     await enforce(`checkin:${admin.userId}`, LIMITS.checkIn);
 
     const { id } = await context.params;

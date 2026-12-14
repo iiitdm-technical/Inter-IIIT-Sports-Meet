@@ -48,6 +48,7 @@ const sponsors = [
   { name: 'Bank of India', src: '/assets/sponsors/bank-of-india.webp' },
   { name: 'Indian Overseas Bank', src: '/assets/sponsors/indian-overseas-bank.webp' },
   { name: 'Punjab National Bank', src: '/assets/sponsors/punjab-national-bank.webp' },
+  { name: 'Bank of Baroda', src: '/assets/sponsors/bank-of-baroda.webp' },
 ];
 
 function HomeGalleryScroller() {
@@ -261,7 +262,45 @@ export default function Home() {
         </dl>
       </section>
 
-      {/* ─── 3. STATS BAND ─────────────────────────────────────────────── */}
+      {/* ─── 3. PARTNERS & SPONSORS ────────────────────────────────────── */}
+      <section className="border-t border-line bg-ivory-warm py-14 sm:py-20" aria-labelledby="sponsors-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 text-center sm:mb-12">
+            <p className="eyebrow">Official partners &amp; sponsors</p>
+            <h2 id="sponsors-heading" className="heading-section mt-3 text-[clamp(2.25rem,4.5vw,3.5rem)]">
+              Our Sponsors
+            </h2>
+            <span className="gold-rule mx-auto" aria-hidden="true" />
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
+              Proudly supported by India&apos;s leading banking institutions.
+            </p>
+          </div>
+          <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+            {sponsors.map((sponsor) => (
+              <li
+                key={sponsor.src}
+                className="card card-interactive relative h-28 overflow-hidden bg-white sm:h-36 md:h-40"
+              >
+                <Image
+                  src={sponsor.src}
+                  alt={sponsor.name}
+                  fill
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 380px"
+                  className="object-contain p-4 sm:p-6 md:p-7"
+                />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 text-center sm:mt-12 sm:flex-row sm:gap-5">
+            <p className="text-sm font-medium text-ink-soft">Interested in supporting the 9th All India Inter-IIIT Sports Meet?</p>
+            <a href="mailto:sports@iiitdm.ac.in" className="btn btn-primary btn-sm">
+              Partner with us · sports@iiitdm.ac.in
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 4. STATS BAND ─────────────────────────────────────────────── */}
       <section className="bg-brand-primary py-12 sm:py-14">
         <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-8 px-4 md:grid-cols-4 md:divide-x md:divide-white/15">
           {eventInfo.stats.map((stat) => (
@@ -390,29 +429,6 @@ export default function Home() {
           <Link href="/gallery" className="btn btn-outline mt-6 w-full sm:hidden">
             View all photos <span aria-hidden="true">&rarr;</span>
           </Link>
-        </div>
-      </section>
-
-      {/* ─── 9. PARTNERS & SUPPORTERS ──────────────────────────────────── */}
-      <section className="border-t border-line bg-ivory-dark py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 text-center">
-            <p className="eyebrow">Partners &amp; sponsors</p>
-            <h2 className="heading-section mt-3 text-[clamp(1.85rem,3vw,2.5rem)]">Our supporters</h2>
-          </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            {sponsors.map((sponsor) => (
-              <li key={sponsor.src} className="relative h-20 rounded-card border border-line bg-white">
-                <Image src={sponsor.src} alt={sponsor.name} fill sizes="(max-width: 640px) 45vw, 180px" className="object-contain p-3" />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-12 flex flex-col items-center gap-4 text-center">
-            <p className="text-sm text-ink-soft">Interested in supporting the 9th All India Inter-IIIT Sports Meet?</p>
-            <a href="mailto:sports@iiitdm.ac.in" className="btn btn-primary">
-              Contact us · sports@iiitdm.ac.in
-            </a>
-          </div>
         </div>
       </section>
     </div>
