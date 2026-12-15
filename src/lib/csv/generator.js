@@ -1,4 +1,5 @@
 import { eq, and, sql, inArray } from "drizzle-orm";
+import { foodLabel } from "../checkin/food.js";
 import { getDb } from "../../db/index.js";
 import { registrations, students, studentEventParticipations, paymentTransactions } from "../../db/schema.js";
 import { getSportConfig } from "../sports/config.js";
@@ -270,6 +271,7 @@ export async function generateAdminStudentsCSV(filters = {}) {
       studentGender: students.gender,
       checkedIn: students.checkedIn,
       checkedInAt: students.checkedInAt,
+      foodPreference: students.foodPreference,
       submittedAt: registrations.submittedAt,
       arrivalDate: registrations.arrivalDate,
       arrivalTime: registrations.arrivalTime,
@@ -298,6 +300,7 @@ export async function generateAdminStudentsCSV(filters = {}) {
     "Gender",
     "Checked In",
     "Checked In At",
+    "Meal",
     "No. of Events",
     "Events",
     "Submission Date",
@@ -319,6 +322,7 @@ export async function generateAdminStudentsCSV(filters = {}) {
       student.studentGender,
       student.checkedIn ? "Yes" : "No",
       student.checkedInAt ? new Date(student.checkedInAt).toISOString() : "",
+      foodLabel(student.foodPreference),
       entries.length,
       entries.map(describeEntry).join("; "),
       student.submittedAt ? new Date(student.submittedAt).toISOString() : "",

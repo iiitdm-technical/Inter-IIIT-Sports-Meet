@@ -1,0 +1,1 @@
+ALTER TABLE `students` ADD `food_preference` varchar(8);

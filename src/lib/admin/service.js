@@ -2,6 +2,7 @@ import { eq, and, desc, gte, sql, count, inArray } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { users, registrations, registrationDrafts, students, studentEventParticipations, paymentTransactions, earlierPayments } from "../../db/schema.js";
 import { describeEarlierPayment, earlierPaymentFrom, listEarlierPayments } from "../registration/earlier-payments.js";
+import { isFoodPreference } from "../checkin/food.js";
 import { getSlotKey } from "../registration/client-utils.js";
 import { deleteProof, listProofs } from "../storage/index.js";
 import { getStorageSummary } from "../storage/usage.js";
@@ -326,6 +327,7 @@ export async function getAdminFilteredStudents({ page = 1, limit = 50, sort, ...
       checkedIn: students.checkedIn,
       checkedInAt: students.checkedInAt,
       checkedInBy: students.checkedInBy,
+      foodPreference: students.foodPreference,
     })
     .from(students)
     .innerJoin(registrations, eq(students.registrationId, registrations.id))
@@ -368,9 +370,10 @@ export async function getAdminStats() {
       .innerJoin(registrations, eq(students.registrationId, registrations.id))
       .where(lockedStatuses)
       .groupBy(students.gender),
-    db.select({ count: count() }).from(students)
+    db.select({ food: students.foodPreference, count: count() }).from(students)
       .innerJoin(registrations, eq(students.registrationId, registrations.id))
-      .where(and(lockedStatuses, eq(students.checkedIn, true))),
+      .where(and(lockedStatuses, eq(students.checkedIn, true)))
+      .groupBy(students.foodPreference),
     db.select({ count: count() }).from(studentEventParticipations)
       .innerJoin(registrations, eq(studentEventParticipations.registrationId, registrations.id))
       .where(lockedStatuses),
@@ -395,7 +398,9 @@ export async function getAdminStats() {
     paymentsSubmitted,
     paymentsVerified: verifiedResult.filter((row) => !pendingEarlier.has(row.iiitCode)).length,
     totalStudents,
-    checkedInStudents: Number(checkedInStudentsResult[0]?.count || 0),
+    checkedInStudents: checkedInStudentsResult.reduce((sum, row) => sum + Number(row.count), 0),
+    checkedInVeg: Number(checkedInStudentsResult.find((row) => row.food === "veg")?.count || 0),
+    checkedInNonVeg: Number(checkedInStudentsResult.find((row) => row.food === "nonveg")?.count || 0),
     totalBoys: studentsByGender.M || 0,
     totalGirls: studentsByGender.F || 0,
     totalEventEntries: Number(totalEntriesResult[0]?.count || 0),
@@ -528,6 +533,7 @@ export async function getCheckInRoster() {
         checkedIn: students.checkedIn,
         checkedInAt: students.checkedInAt,
         checkedInBy: students.checkedInBy,
+        foodPreference: students.foodPreference,
       })
       .from(students)
       .innerJoin(registrations, eq(students.registrationId, registrations.id))
@@ -588,6 +594,7 @@ export async function getCheckInStatusDelta(sinceDate) {
       checkedIn: students.checkedIn,
       checkedInAt: students.checkedInAt,
       checkedInBy: students.checkedInBy,
+      foodPreference: students.foodPreference,
     })
     .from(students)
     .innerJoin(registrations, eq(students.registrationId, registrations.id))
@@ -605,13 +612,8 @@ export async function getCheckInStatusDelta(sinceDate) {
   };
 }
 
-/**
- * Marks a student as checked in with a UTC timestamp.
- * Lock-free and idempotent: if already checked in (and override is false),
- * returns the existing check-in record without error.
- */
-export async function checkInStudent(studentId, adminUsername, { override = false } = {}) {
-  const db = getDb();
+/** One active (locked roster) student with their check-in state, or a 404. */
+async function getActiveStudentForCheckIn(db, studentId) {
   const [student] = await db
     .select({
       id: students.id,
@@ -623,6 +625,7 @@ export async function checkInStudent(studentId, adminUsername, { override = fals
       checkedIn: students.checkedIn,
       checkedInAt: students.checkedInAt,
       checkedInBy: students.checkedInBy,
+      foodPreference: students.foodPreference,
     })
     .from(students)
     .innerJoin(registrations, eq(students.registrationId, registrations.id))
@@ -634,18 +637,43 @@ export async function checkInStudent(studentId, adminUsername, { override = fals
     error.statusCode = 404;
     throw error;
   }
+  return student;
+}
+
+function assertFoodPreference(foodPreference) {
+  if (!isFoodPreference(foodPreference)) {
+    const error = new Error("Choose Veg or Non-veg before checking in");
+    error.statusCode = 400;
+    throw error;
+  }
+}
+
+const studentIdentity = (student) => ({
+  id: student.id,
+  iiitCode: student.iiitCode,
+  iiitName: student.iiitName,
+  rollNumber: student.rollNumber,
+  studentName: student.studentName,
+  studentGender: student.studentGender,
+});
+
+/**
+ * Marks a student as checked in with a UTC timestamp and their meal choice
+ * ("veg" | "nonveg"). Lock-free and idempotent: if already checked in (and
+ * override is false), returns the existing check-in record without error.
+ */
+export async function checkInStudent(studentId, adminUsername, { override = false, foodPreference } = {}) {
+  assertFoodPreference(foodPreference);
+  const db = getDb();
+  const student = await getActiveStudentForCheckIn(db, studentId);
 
   if (student.checkedIn && !override) {
     return {
-      id: student.id,
-      iiitCode: student.iiitCode,
-      iiitName: student.iiitName,
-      rollNumber: student.rollNumber,
-      studentName: student.studentName,
-      studentGender: student.studentGender,
+      ...studentIdentity(student),
       checkedIn: true,
       checkedInAt: student.checkedInAt,
       checkedInBy: student.checkedInBy,
+      foodPreference: student.foodPreference,
       wasAlreadyCheckedIn: true,
       previousCheckedInAt: student.checkedInAt || null,
     };
@@ -658,52 +686,59 @@ export async function checkInStudent(studentId, adminUsername, { override = fals
       checkedIn: true,
       checkedInAt: now,
       checkedInBy: adminUsername,
+      foodPreference,
       updatedAt: now,
     })
     .where(eq(students.id, student.id));
 
   return {
-    id: student.id,
-    iiitCode: student.iiitCode,
-    iiitName: student.iiitName,
-    rollNumber: student.rollNumber,
-    studentName: student.studentName,
-    studentGender: student.studentGender,
+    ...studentIdentity(student),
     checkedIn: true,
     checkedInAt: now,
     checkedInBy: adminUsername,
+    foodPreference,
     wasAlreadyCheckedIn: Boolean(student.checkedIn),
     previousCheckedInAt: student.checkedInAt || null,
   };
 }
 
 /**
- * Removes a student's check-in status (undo / mistake correction).
+ * Changes the meal choice of a student who is already checked in (desk
+ * correction). The check-in time and desk stay as they were.
+ */
+export async function setStudentFoodPreference(studentId, foodPreference) {
+  assertFoodPreference(foodPreference);
+  const db = getDb();
+  const student = await getActiveStudentForCheckIn(db, studentId);
+
+  if (!student.checkedIn) {
+    const error = new Error("Check the student in first; the meal choice is made at check-in");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  await db
+    .update(students)
+    .set({ foodPreference, updatedAt: new Date() })
+    .where(eq(students.id, student.id));
+
+  return {
+    ...studentIdentity(student),
+    checkedIn: true,
+    checkedInAt: student.checkedInAt,
+    checkedInBy: student.checkedInBy,
+    foodPreference,
+    previousFoodPreference: student.foodPreference || null,
+  };
+}
+
+/**
+ * Removes a student's check-in status (undo / mistake correction). The meal
+ * choice is cleared too and is asked again at the next check-in.
  */
 export async function removeCheckInStudent(studentId) {
   const db = getDb();
-  const [student] = await db
-    .select({
-      id: students.id,
-      iiitCode: students.iiitCode,
-      iiitName: registrations.iiitName,
-      rollNumber: students.rollNumber,
-      studentName: students.name,
-      studentGender: students.gender,
-      checkedIn: students.checkedIn,
-      checkedInAt: students.checkedInAt,
-      checkedInBy: students.checkedInBy,
-    })
-    .from(students)
-    .innerJoin(registrations, eq(students.registrationId, registrations.id))
-    .where(and(eq(students.id, studentId), inArray(registrations.status, ["payment_pending", "submitted"])))
-    .limit(1);
-
-  if (!student) {
-    const error = new Error("Student not found");
-    error.statusCode = 404;
-    throw error;
-  }
+  const student = await getActiveStudentForCheckIn(db, studentId);
 
   const now = new Date();
   await db
@@ -712,22 +747,20 @@ export async function removeCheckInStudent(studentId) {
       checkedIn: false,
       checkedInAt: null,
       checkedInBy: null,
+      foodPreference: null,
       updatedAt: now,
     })
     .where(eq(students.id, student.id));
 
   return {
-    id: student.id,
-    iiitCode: student.iiitCode,
-    iiitName: student.iiitName,
-    rollNumber: student.rollNumber,
-    studentName: student.studentName,
-    studentGender: student.studentGender,
+    ...studentIdentity(student),
     checkedIn: false,
     checkedInAt: null,
     checkedInBy: null,
+    foodPreference: null,
     wasCheckedIn: Boolean(student.checkedIn),
     previousCheckedInAt: student.checkedInAt || null,
     previousCheckedInBy: student.checkedInBy || null,
+    previousFoodPreference: student.foodPreference || null,
   };
 }

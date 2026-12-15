@@ -9,6 +9,7 @@ import useModalFocus from "@/components/useModalFocus";
 import { formatTravelDate, formatTravelMode } from "@/lib/registration/arrival";
 import { totalTravelling } from "@/lib/registration/contingent";
 import CheckInPanel from "@/components/admin/CheckInPanel";
+import { foodLabel } from "@/lib/checkin/food";
 
 const formatMB = (bytes) => {
   const mb = bytes / 1024 / 1024;
@@ -513,6 +514,11 @@ export default function AdminDashboardPage() {
                   {stats.checkedInStudents ?? 0} checked in
                 </span>
               </dd>
+              {(stats.checkedInStudents ?? 0) > 0 && (
+                <dd className="mt-1.5 text-xs font-semibold text-ink-soft">
+                  Meals: {stats.checkedInVeg ?? 0} veg · {stats.checkedInNonVeg ?? 0} non-veg
+                </dd>
+              )}
             </div>
             <div className="card p-5">
               <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">Unique boys</dt>
@@ -840,6 +846,11 @@ export default function AdminDashboardPage() {
                             <span className="inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-brand-primary">
                               Checked In
                             </span>
+                            {row.foodPreference && (
+                              <span className={`ml-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold ${row.foodPreference === "veg" ? "bg-green-50 text-green-800" : "bg-orange-50 text-[#9a3412]"}`}>
+                                {foodLabel(row.foodPreference)}
+                              </span>
+                            )}
                             {row.checkedInAt && (
                               <p className="mt-1 text-xs text-ink-muted">
                                 {new Date(row.checkedInAt).toLocaleString("en-IN", {

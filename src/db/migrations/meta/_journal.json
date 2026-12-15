@@ -78,6 +78,13 @@
       "when": 1795722314913,
       "tag": "0010_student_checkin",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1797339362656,
+      "tag": "0011_student_food_preference",
+      "breakpoints": true
     }
   ]
 }
