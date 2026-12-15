@@ -49,6 +49,9 @@ const sponsors = [
   { name: 'Indian Overseas Bank', branch: 'Mambakkam', src: '/assets/sponsors/indian-overseas-bank.webp' },
   { name: 'Bank of Baroda', branch: 'Tambaram', src: '/assets/sponsors/bank-of-baroda.webp' },
   { name: 'Punjab National Bank', branch: 'Rathinamangalam', src: '/assets/sponsors/punjab-national-bank.webp' },
+  { name: 'ALR Labs', src: '/assets/sponsors/alr-labs.webp' },
+  { name: 'Microsun Bioplants', src: '/assets/sponsors/microsun-bioplants.webp' },
+  { name: 'Biolivz Research Center', src: '/assets/sponsors/biolivz-research-center.webp' },
 ];
 
 function HomeGalleryScroller() {
@@ -272,7 +275,7 @@ export default function Home() {
             </h2>
             <span className="gold-rule mx-auto" aria-hidden="true" />
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-              Proudly supported by India&apos;s leading banking institutions.
+              Proudly supported by India&apos;s leading banking and industry partners.
             </p>
           </div>
           <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 lg:gap-6">
@@ -284,7 +287,7 @@ export default function Home() {
                 <div className="relative h-24 w-full sm:h-32 md:h-36">
                   <Image
                     src={sponsor.src}
-                    alt={`${sponsor.name}, ${sponsor.branch} Branch`}
+                    alt={sponsor.branch ? `${sponsor.name}, ${sponsor.branch} Branch` : sponsor.name}
                     fill
                     sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 380px"
                     className="object-contain p-4 sm:p-6"
@@ -292,7 +295,13 @@ export default function Home() {
                 </div>
                 <div className="border-t border-line bg-ivory/60 px-3 py-2 text-center sm:px-4 sm:py-2.5">
                   <span className="text-xs font-semibold text-ink-soft sm:text-sm">
-                    Branch: <span className="text-ink">{sponsor.branch}</span>
+                    {sponsor.branch ? (
+                      <>
+                        Branch: <span className="text-ink">{sponsor.branch}</span>
+                      </>
+                    ) : (
+                      <span className="text-ink">{sponsor.name}</span>
+                    )}
                   </span>
                 </div>
               </li>
