@@ -104,8 +104,6 @@ export const students = mysqlTable("students", {
   checkedIn: boolean("checked_in").default(false).notNull(),
   checkedInAt: utcDateTime("checked_in_at"),
   checkedInBy: varchar("checked_in_by", { length: 64 }),
-  // Meal choice made at the registration desk: "veg" | "nonveg" (null until checked in).
-  foodPreference: varchar("food_preference", { length: 8 }),
   createdAt: currentUtcDateTime("created_at").notNull(),
   updatedAt: currentUtcDateTime("updated_at").notNull(),
 }, (table) => [

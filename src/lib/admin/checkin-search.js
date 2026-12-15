@@ -169,15 +169,11 @@ export function computeCheckInSummary(students) {
   let boysCheckedIn = 0;
   let girlsTotal = 0;
   let girlsCheckedIn = 0;
-  let veg = 0;
-  let nonVeg = 0;
 
   for (const s of students) {
     total += 1;
     const isChecked = Boolean(s.checkedIn);
     if (isChecked) checkedIn += 1;
-    if (isChecked && s.foodPreference === "veg") veg += 1;
-    if (isChecked && s.foodPreference === "nonveg") nonVeg += 1;
     if (s.studentGender === "F") {
       girlsTotal += 1;
       if (isChecked) girlsCheckedIn += 1;
@@ -210,8 +206,6 @@ export function computeCheckInSummary(students) {
     total,
     checkedIn,
     pending: total - checkedIn,
-    veg,
-    nonVeg,
     percent: total > 0 ? Math.round((checkedIn / total) * 100) : 0,
     boysTotal,
     boysCheckedIn,
@@ -236,12 +230,10 @@ export function applyStatusUpdates(students, updates) {
     const nextChecked = Boolean(update.checkedIn);
     const nextAt = update.checkedInAt || null;
     const nextBy = update.checkedInBy || null;
-    const nextFood = update.foodPreference || null;
     if (
       student.checkedIn === nextChecked &&
       student.checkedInAt === nextAt &&
-      student.checkedInBy === nextBy &&
-      (student.foodPreference || null) === nextFood
+      student.checkedInBy === nextBy
     ) {
       return student;
     }
@@ -251,7 +243,6 @@ export function applyStatusUpdates(students, updates) {
       checkedIn: nextChecked,
       checkedInAt: nextAt,
       checkedInBy: nextBy,
-      foodPreference: nextFood,
     };
   });
 

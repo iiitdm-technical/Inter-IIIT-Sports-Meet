@@ -111,29 +111,3 @@ test("applyStatusUpdates merges check-ins and removals and preserves reference o
   assert.equal(updated[1].checkedIn, false);
   assert.equal(updated[1].checkedInAt, null);
 });
-
-test("meal choice syncs through status updates and is counted only for checked-in students", () => {
-  const withMeal = applyStatusUpdates(SAMPLE, [
-    { id: SAMPLE[0].id, checkedIn: true, checkedInAt: "2026-12-19T04:00:00.000Z", checkedInBy: "desk1", foodPreference: "veg" },
-  ]);
-  assert.equal(withMeal.find((s) => s.id === SAMPLE[0].id).foodPreference, "veg");
-
-  // A meal change alone (same check-in time and desk) is still applied.
-  const changed = applyStatusUpdates(withMeal, [
-    { id: SAMPLE[0].id, checkedIn: true, checkedInAt: "2026-12-19T04:00:00.000Z", checkedInBy: "desk1", foodPreference: "nonveg" },
-  ]);
-  assert.notEqual(changed, withMeal);
-  assert.equal(changed.find((s) => s.id === SAMPLE[0].id).foodPreference, "nonveg");
-
-  // Removing the check-in clears the meal.
-  const removed = applyStatusUpdates(changed, [
-    { id: SAMPLE[0].id, checkedIn: false, checkedInAt: null, checkedInBy: null, foodPreference: null },
-  ]);
-  assert.equal(removed.find((s) => s.id === SAMPLE[0].id).foodPreference, null);
-
-  const summary = computeCheckInSummary(changed);
-  const checkedWithMeal = changed.filter((s) => s.checkedIn);
-  assert.equal(summary.veg + summary.nonVeg <= summary.checkedIn, true);
-  assert.equal(summary.nonVeg, checkedWithMeal.filter((s) => s.foodPreference === "nonveg").length);
-  assert.equal(summary.veg, checkedWithMeal.filter((s) => s.foodPreference === "veg").length);
-});

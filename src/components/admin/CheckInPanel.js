@@ -22,7 +22,6 @@ import {
   computeCheckInSummary,
   applyStatusUpdates,
 } from "@/lib/admin/checkin-search";
-import { FOOD_PREFERENCES, foodLabel } from "@/lib/checkin/food";
 
 const CACHE_KEY = "interiiit_checkin_roster_v1";
 const PREF_AUTOCLEAR_KEY = "interiiit_checkin_autoclear_v1";
@@ -88,21 +87,6 @@ function HighlightText({ text, tokens }) {
     ),
   );
 }
-
-/** The familiar Indian food mark: a square with a dot, green for veg, red-brown for non-veg. */
-function FoodMark({ value, className = "h-3.5 w-3.5" }) {
-  const tone = value === "veg" ? "border-green-700 text-green-700" : "border-[#9a3412] text-[#9a3412]";
-  return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border-2 bg-white ${tone} ${className}`} aria-hidden="true">
-      <span className="h-1/2 w-1/2 rounded-full bg-current" />
-    </span>
-  );
-}
-
-const FOOD_BUTTON_CLASS = {
-  veg: "border-green-700 bg-green-700 text-white hover:bg-green-800",
-  nonveg: "border-[#9a3412] bg-[#9a3412] text-white hover:bg-[#7c2d12]",
-};
 
 function readCachedRoster() {
   if (typeof window === "undefined") return null;
@@ -386,17 +370,12 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
 
   // Optimistic Check-In
   const performCheckIn = useCallback(
-    async (student, { fromUndoToast = false, foodPreference } = {}) => {
+    async (student, { fromUndoToast = false } = {}) => {
       if (!student || busyIds.has(student.id)) return;
-      if (!FOOD_PREFERENCES.includes(foodPreference)) {
-        showToast({ tone: "error", message: "Choose Veg or Non-veg to check in." });
-        return;
-      }
       const previous = {
         checkedIn: student.checkedIn,
         checkedInAt: student.checkedInAt,
         checkedInBy: student.checkedInBy,
-        foodPreference: student.foodPreference || null,
       };
       const optimisticAt = new Date().toISOString();
       const actor = currentUser?.username || "desk";
@@ -413,7 +392,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
             checkedIn: true,
             checkedInAt: optimisticAt,
             checkedInBy: actor,
-            foodPreference,
           },
         ]),
       );
@@ -422,7 +400,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
         const res = await fetch(`/api/admin/students/${student.id}/check-in`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ override: false, foodPreference }),
+          body: JSON.stringify({ override: false }),
         });
         const payload = await res.json().catch(() => null);
         if (!res.ok) {
@@ -437,7 +415,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
               checkedIn: true,
               checkedInAt: updated.checkedInAt,
               checkedInBy: updated.checkedInBy,
-              foodPreference: updated.foodPreference,
             },
           ]);
           writeCachedRoster(next, lastSyncedRef.current || syncedAt);
@@ -455,7 +432,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
             rollNumber: student.rollNumber,
             iiitName: student.iiitName,
             type: "checkin",
-            food: updated.foodPreference,
             at: updated.checkedInAt || optimisticAt,
           },
           ...prev.filter((item) => item.studentId !== student.id),
@@ -466,8 +442,8 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
         showToast({
           tone: "success",
           message: updated.wasAlreadyCheckedIn
-            ? `${student.studentName} was already checked in (${formatShortTime(updated.checkedInAt)}${updated.foodPreference ? `, ${foodLabel(updated.foodPreference)}` : ""}).`
-            : `Checked in ${student.studentName} (${student.rollNumber}) · ${foodLabel(updated.foodPreference)}`,
+            ? `${student.studentName} was already checked in (${formatShortTime(updated.checkedInAt)}).`
+            : `Checked in ${student.studentName} (${student.rollNumber})`,
           studentId: student.id,
           undoAction: "remove",
         });
@@ -507,7 +483,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
         checkedIn: student.checkedIn,
         checkedInAt: student.checkedInAt,
         checkedInBy: student.checkedInBy,
-        foodPreference: student.foodPreference || null,
       };
 
       setBusyIds((prev) => new Set(prev).add(student.id));
@@ -521,7 +496,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
             checkedIn: false,
             checkedInAt: null,
             checkedInBy: null,
-            foodPreference: null,
           },
         ]),
       );
@@ -559,9 +533,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
           tone: "neutral",
           message: `Removed check-in for ${student.studentName} (${student.rollNumber})`,
           studentId: student.id,
-          // Re-checking in restores the meal choice that was just removed.
-          undoAction: previous.foodPreference ? "checkin" : null,
-          foodPreference: previous.foodPreference,
+          undoAction: "checkin",
         });
       } catch (err) {
         // Rollback
@@ -582,49 +554,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
     },
     [busyIds, onCheckInSuccess, showToast],
   );
-
-  // Change the meal choice of a student who is already checked in
-  const performChangeFood = useCallback(
-    async (student, foodPreference) => {
-      if (!student || !student.checkedIn || busyIds.has(student.id)) return;
-      if (!FOOD_PREFERENCES.includes(foodPreference) || student.foodPreference === foodPreference) return;
-      const previousFood = student.foodPreference || null;
-      const keep = { checkedIn: true, checkedInAt: student.checkedInAt, checkedInBy: student.checkedInBy };
-
-      setBusyIds((prev) => new Set(prev).add(student.id));
-      setRoster((prev) => applyStatusUpdates(prev, [{ id: student.id, ...keep, foodPreference }]));
-
-      try {
-        const res = await fetch(`/api/admin/students/${student.id}/check-in`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ foodPreference }),
-        });
-        const payload = await res.json().catch(() => null);
-        if (!res.ok) throw new Error(payload?.error || "Could not change the meal choice");
-        setRoster((prev) => {
-          writeCachedRoster(prev, lastSyncedRef.current || new Date().toISOString());
-          return prev;
-        });
-        showToast({
-          tone: "success",
-          message: `${student.studentName}: meal changed to ${foodLabel(foodPreference)}`,
-        });
-      } catch (err) {
-        setRoster((prev) => applyStatusUpdates(prev, [{ id: student.id, ...keep, foodPreference: previousFood }]));
-        showToast({ tone: "error", message: err.message || "Could not change the meal choice. Please retry." });
-      } finally {
-        setBusyIds((prev) => {
-          const next = new Set(prev);
-          next.delete(student.id);
-          return next;
-        });
-      }
-    },
-    [busyIds, showToast],
-  );
-
-  const vegButtonRef = useRef(null);
 
   // Keyboard shortcuts for high-speed laptop desk operation
   useEffect(() => {
@@ -683,26 +612,13 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
         return;
       }
 
-      const candidate = displayedStudent;
-      const canCheckIn = candidate && !candidate.checkedIn && !busyIds.has(candidate.id);
-
-      // Enter from the search box (or the list) moves to the meal choice:
-      // the Veg button is focused, Tab reaches Non-veg, Enter confirms.
+      // Enter checks in the active pending student when in search input or outside buttons
       if (e.key === "Enter" && (isSearchInput || !isFormControl)) {
         if (target?.tagName === "BUTTON") return;
-        if (canCheckIn) {
+        const candidate = displayedStudent;
+        if (candidate && !candidate.checkedIn && !busyIds.has(candidate.id)) {
           e.preventDefault();
-          vegButtonRef.current?.focus();
-        }
-        return;
-      }
-
-      // V / N check in with that meal, whenever the desk is not typing.
-      const key = e.key.toLowerCase();
-      if ((key === "v" || key === "n") && !isFormControl && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (canCheckIn) {
-          e.preventDefault();
-          performCheckIn(candidate, { foodPreference: key === "v" ? "veg" : "nonveg" });
+          performCheckIn(candidate);
         }
       }
     };
@@ -797,10 +713,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
               </p>
               <span className="text-xs font-medium text-ink-muted">
                 · {activeScopeSummary.pending} pending · Boys {activeScopeSummary.boysCheckedIn}/{activeScopeSummary.boysTotal} · Girls {activeScopeSummary.girlsCheckedIn}/{activeScopeSummary.girlsTotal}
-              </span>
-              <span className="inline-flex items-center gap-3 text-xs font-semibold text-ink-soft" aria-label={`Meals: ${activeScopeSummary.veg} veg, ${activeScopeSummary.nonVeg} non-veg`}>
-                <span className="inline-flex items-center gap-1.5"><FoodMark value="veg" className="h-3 w-3" />Veg <strong className="tabular-nums text-ink">{activeScopeSummary.veg}</strong></span>
-                <span className="inline-flex items-center gap-1.5"><FoodMark value="nonveg" className="h-3 w-3" />Non-veg <strong className="tabular-nums text-ink">{activeScopeSummary.nonVeg}</strong></span>
               </span>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-4">
@@ -1060,15 +972,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
             </span>
             <span>·</span>
             <span>
-              <kbd className="rounded border border-line bg-ivory px-1 py-0.5 font-mono text-[10px]">Enter</kbd> Choose meal
-            </span>
-            <span>·</span>
-            <span>
-              <kbd className="rounded border border-line bg-ivory px-1 py-0.5 font-mono text-[10px]">V</kbd> Veg
-            </span>
-            <span>·</span>
-            <span>
-              <kbd className="rounded border border-line bg-ivory px-1 py-0.5 font-mono text-[10px]">N</kbd> Non-veg
+              <kbd className="rounded border border-line bg-ivory px-1 py-0.5 font-mono text-[10px]">Enter</kbd> Check in
             </span>
             <span>·</span>
             <span>
@@ -1215,41 +1119,27 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                     <div className="flex shrink-0 items-center gap-2">
                       {student.checkedIn ? (
                         <div className="flex items-center gap-1.5 rounded-full border border-green-200 bg-green-wash px-2.5 py-1 text-xs font-bold text-brand-primary">
-                          {student.foodPreference ? (
-                            <FoodMark value={student.foodPreference} />
-                          ) : (
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          )}
-                          <span>Checked In{student.foodPreference ? ` · ${foodLabel(student.foodPreference)}` : ""}</span>
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Checked In</span>
                           {student.checkedInAt && (
                             <span className="hidden font-normal text-brand-primary/80 sm:inline">
                               · {formatShortTime(student.checkedInAt)}
                             </span>
                           )}
                         </div>
-                      ) : isBusy ? (
-                        <span className="inline-flex items-center gap-1.5 px-2 text-xs font-semibold text-ink-muted">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                          Saving…
-                        </span>
                       ) : (
-                        <div className="flex items-center gap-1.5" role="group" aria-label={`Check in ${student.studentName} with meal`}>
-                          {FOOD_PREFERENCES.map((food) => (
-                            <button
-                              key={food}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedId(student.id);
-                                performCheckIn(student, { foodPreference: food });
-                              }}
-                              className={`btn btn-sm min-h-8 gap-1.5 border px-2.5 py-1 text-xs ${FOOD_BUTTON_CLASS[food]}`}
-                              title={`Check in as ${foodLabel(food)}`}
-                            >
-                              {foodLabel(food)}
-                            </button>
-                          ))}
-                        </div>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          performCheckIn(student);
+                        }}
+                        className="btn btn-primary btn-sm min-h-8 gap-1.5 px-3.5 py-1 text-xs"
+                      >
+                        {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                        <span>{isBusy ? "Saving…" : "Check In"}</span>
+                      </button>
                       )}
                     </div>
                   </div>
@@ -1270,7 +1160,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                 </div>
                 <h3 className="heading-card">Select a Student</h3>
                 <p className="mt-1 max-w-xs text-xs text-ink-soft">
-                  Search by name or roll number, then choose <strong>Veg</strong> or <strong>Non-veg</strong> to check the student in.
+                  Search by name or roll number, then press <kbd className="rounded border border-line bg-ivory px-1 py-0.5 font-mono text-[10px]">Enter</kbd> or click <strong>Check In</strong>.
                 </p>
               </div>
             ) : (
@@ -1343,35 +1233,22 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                 {/* Primary Check-In / Remove Check-In Action Area */}
                 <div className="border-t border-line pt-4">
                   {!displayedStudent.checkedIn ? (
-                    <div>
-                      <p id="meal-choice-label" className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">
-                        Choose meal to check in
-                      </p>
+                    <button
+                      type="button"
+                      disabled={isDisplayedBusy}
+                      onClick={() => performCheckIn(displayedStudent)}
+                      className="btn btn-primary w-full justify-center gap-2 py-3 text-base"
+                    >
                       {isDisplayedBusy ? (
-                        <div className="flex items-center justify-center gap-2 rounded-control border border-line bg-ivory py-3 text-sm font-semibold text-ink-soft">
-                          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                          <span>Checking in…</span>
-                        </div>
+                        <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                       ) : (
-                        <div className="grid grid-cols-2 gap-2.5" role="group" aria-labelledby="meal-choice-label">
-                          {FOOD_PREFERENCES.map((food) => (
-                            <button
-                              key={food}
-                              ref={food === "veg" ? vegButtonRef : undefined}
-                              type="button"
-                              onClick={() => performCheckIn(displayedStudent, { foodPreference: food })}
-                              className={`btn justify-center gap-2 border py-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight ${FOOD_BUTTON_CLASS[food]}`}
-                            >
-                              <FoodMark value={food} className="h-4 w-4" />
-                              <span>{foodLabel(food)}</span>
-                              <kbd className="ml-1 hidden rounded bg-white/20 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white sm:inline-block">
-                                {food === "veg" ? "V" : "N"}
-                              </kbd>
-                            </button>
-                          ))}
-                        </div>
+                        <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                       )}
-                    </div>
+                      <span>{isDisplayedBusy ? "Checking In…" : "Check In Student"}</span>
+                      <kbd className="ml-1 hidden rounded bg-white/20 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white sm:inline-block">
+                        Enter
+                      </kbd>
+                    </button>
                   ) : (
                     <div className="space-y-3">
                       <div className="rounded-control border border-green-200 bg-green-wash/80 px-3.5 py-3">
@@ -1386,32 +1263,6 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                             {displayedStudent.checkedInBy ? ` · by ${displayedStudent.checkedInBy}` : ""}
                           </span>
                         </p>
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-green-200 pt-2.5">
-                          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink">
-                            {displayedStudent.foodPreference ? (
-                              <>
-                                <FoodMark value={displayedStudent.foodPreference} className="h-4 w-4" />
-                                {foodLabel(displayedStudent.foodPreference)}
-                              </>
-                            ) : (
-                              <span className="text-amber-800">Meal not recorded</span>
-                            )}
-                          </span>
-                          <div className="flex items-center gap-1.5" role="group" aria-label="Change meal">
-                            {FOOD_PREFERENCES.filter((food) => food !== displayedStudent.foodPreference).map((food) => (
-                              <button
-                                key={food}
-                                type="button"
-                                disabled={isDisplayedBusy}
-                                onClick={() => performChangeFood(displayedStudent, food)}
-                                className="btn btn-outline btn-sm gap-1.5 px-2.5 py-1 text-xs"
-                              >
-                                <FoodMark value={food} className="h-3 w-3" />
-                                {displayedStudent.foodPreference ? `Change to ${foodLabel(food)}` : `Set ${foodLabel(food)}`}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
                       </div>
 
                       {confirmRemoveId === displayedStudent.id ? (
@@ -1488,7 +1339,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                         <p className="truncate font-bold text-ink">{item.studentName}</p>
                         <p className="truncate text-[11px] text-ink-muted">
                           <span className="font-mono">{item.rollNumber}</span> ·{" "}
-                          {item.type === "checkin" ? `Checked in${item.food ? ` (${foodLabel(item.food)})` : ""}` : "Removed"} ·{" "}
+                          {item.type === "checkin" ? "Checked in" : "Removed"} ·{" "}
                           {formatShortTime(item.at)}
                         </p>
                       </button>
@@ -1534,7 +1385,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                 if (toast.undoAction === "remove") {
                   performRemoveCheckIn(target);
                 } else {
-                  performCheckIn(target, { fromUndoToast: true, foodPreference: toast.foodPreference });
+                  performCheckIn(target, { fromUndoToast: true });
                 }
               }}
               className="inline-flex shrink-0 items-center gap-1 rounded-control bg-brand-highlight px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-[#e8b80f]"
