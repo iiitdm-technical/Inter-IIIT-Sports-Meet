@@ -9,7 +9,6 @@ import useModalFocus from "@/components/useModalFocus";
 import { formatTravelDate, formatTravelMode } from "@/lib/registration/arrival";
 import { totalTravelling } from "@/lib/registration/contingent";
 import CheckInPanel from "@/components/admin/CheckInPanel";
-import PrintIdsPanel from "@/components/admin/PrintIdsPanel";
 
 const formatMB = (bytes) => {
   const mb = bytes / 1024 / 1024;
@@ -210,7 +209,7 @@ export default function AdminDashboardPage() {
         }
 
         const requestedTab = new URLSearchParams(window.location.search).get("tab");
-        if (requestedTab === "checkin" || requestedTab === "print") {
+        if (requestedTab === "checkin") {
           setActiveTab(requestedTab);
         }
 
@@ -424,6 +423,8 @@ export default function AdminDashboardPage() {
   }
 
   const isCheckInOnly = currentUser?.role === "checkin";
+  const isCheckInView = isCheckInOnly || activeTab === "checkin";
+  const containerWidth = isCheckInView ? "max-w-[1440px]" : "max-w-7xl";
   const tableHead = "sticky top-0 z-[1] border-b border-line bg-ivory px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted";
   const filterLabel = "mb-1.5 block text-sm font-semibold text-ink";
   const filterControl = "w-full rounded-control border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 disabled:bg-ivory disabled:text-ink-muted";
@@ -432,7 +433,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-ivory pb-16">
       {/* Header */}
       <header className="bg-brand-dark text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+        <div className={`${containerWidth} mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4`}>
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link href="/" className="shrink-0 rounded text-sm font-semibold text-brand-highlight underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-highlight">
               <span aria-hidden="true">←</span> Home
@@ -473,7 +474,7 @@ export default function AdminDashboardPage() {
       </header>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className={`${containerWidth} mx-auto px-4 sm:px-6 lg:px-8 ${isCheckInOnly ? "pt-5" : "pt-8"}`}>
         {loadError && (
           <div role="alert" className="mb-6 rounded-card border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{loadError}</div>
         )}
@@ -901,16 +902,11 @@ export default function AdminDashboardPage() {
         {/* Student Check-in Tab */}
         {(isCheckInOnly || activeTab === "checkin") && (
           <CheckInPanel
-            registrationsOverview={registrationsOverview}
+            currentUser={currentUser}
             onCheckInSuccess={isCheckInOnly ? undefined : () => {
               refreshStats().catch(() => {});
             }}
           />
-        )}
-
-        {/* Print IDs Tab */}
-        {activeTab === "print" && (
-          <PrintIdsPanel registrationsOverview={registrationsOverview} />
         )}
 
         {/* IIITs & Payments Tab */}

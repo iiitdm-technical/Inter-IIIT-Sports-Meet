@@ -1,4 +1,4 @@
-import { eq, and, desc, sql, count, inArray } from "drizzle-orm";
+import { eq, and, desc, gte, sql, count, inArray } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { users, registrations, registrationDrafts, students, studentEventParticipations, paymentTransactions, earlierPayments } from "../../db/schema.js";
 import { describeEarlierPayment, earlierPaymentFrom, listEarlierPayments } from "../registration/earlier-payments.js";
@@ -508,15 +508,114 @@ export async function reopenRegistration(iiitCode, adminUsername = null) {
 }
 
 /**
- * Fetch a single student with their IIIT info and registered events.
+ * Full active student roster for instant client-side check-in search and caching.
+ * Fetches all active students and their event participations in two flat queries.
  */
-export async function getStudentById(studentId) {
+export async function getCheckInRoster() {
+  const db = getDb();
+  const activeStatuses = inArray(registrations.status, ["payment_pending", "submitted"]);
+  const syncedAt = new Date().toISOString();
+
+  const [studentRows, participationRows] = await Promise.all([
+    db
+      .select({
+        id: students.id,
+        iiitCode: registrations.iiitCode,
+        iiitName: registrations.iiitName,
+        rollNumber: students.rollNumber,
+        studentName: students.name,
+        studentGender: students.gender,
+        checkedIn: students.checkedIn,
+        checkedInAt: students.checkedInAt,
+        checkedInBy: students.checkedInBy,
+      })
+      .from(students)
+      .innerJoin(registrations, eq(students.registrationId, registrations.id))
+      .where(activeStatuses)
+      .orderBy(registrations.iiitName, students.rollNumber),
+    db
+      .select({
+        studentId: studentEventParticipations.studentId,
+        sportId: studentEventParticipations.sportId,
+        eventId: studentEventParticipations.eventId,
+        eventGender: studentEventParticipations.gender,
+        isReserve: studentEventParticipations.isReserve,
+      })
+      .from(studentEventParticipations)
+      .innerJoin(registrations, eq(studentEventParticipations.registrationId, registrations.id))
+      .where(activeStatuses)
+      .orderBy(studentEventParticipations.sportId, studentEventParticipations.eventId),
+  ]);
+
+  const byStudent = new Map();
+  for (const p of participationRows) {
+    let list = byStudent.get(p.studentId);
+    if (!list) {
+      list = [];
+      byStudent.set(p.studentId, list);
+    }
+    list.push({
+      sportId: p.sportId,
+      eventId: p.eventId,
+      eventGender: p.eventGender,
+      isReserve: Boolean(p.isReserve),
+    });
+  }
+
+  return {
+    students: studentRows.map((row) => ({
+      ...row,
+      checkedIn: Boolean(row.checkedIn),
+      events: byStudent.get(row.id) || [],
+    })),
+    syncedAt,
+  };
+}
+
+/**
+ * Lightweight delta of check-in status changes since `sinceDate` for syncing
+ * multiple concurrent check-in desks with minimal bandwidth.
+ */
+export async function getCheckInStatusDelta(sinceDate) {
+  const db = getDb();
+  const syncedAt = new Date().toISOString();
+  // Subtract 2 seconds to absorb clock skew between app/DB/requests.
+  const threshold = new Date(sinceDate.getTime() - 2000);
+
+  const rows = await db
+    .select({
+      id: students.id,
+      checkedIn: students.checkedIn,
+      checkedInAt: students.checkedInAt,
+      checkedInBy: students.checkedInBy,
+    })
+    .from(students)
+    .innerJoin(registrations, eq(students.registrationId, registrations.id))
+    .where(and(
+      inArray(registrations.status, ["payment_pending", "submitted"]),
+      gte(students.updatedAt, threshold),
+    ));
+
+  return {
+    updates: rows.map((row) => ({
+      ...row,
+      checkedIn: Boolean(row.checkedIn),
+    })),
+    syncedAt,
+  };
+}
+
+/**
+ * Marks a student as checked in with a UTC timestamp.
+ * Lock-free and idempotent: if already checked in (and override is false),
+ * returns the existing check-in record without error.
+ */
+export async function checkInStudent(studentId, adminUsername, { override = false } = {}) {
   const db = getDb();
   const [student] = await db
     .select({
       id: students.id,
-      registrationId: students.registrationId,
-      iiitCode: registrations.iiitCode,
+      iiitCode: students.iiitCode,
       iiitName: registrations.iiitName,
       rollNumber: students.rollNumber,
       studentName: students.name,
@@ -530,111 +629,105 @@ export async function getStudentById(studentId) {
     .where(and(eq(students.id, studentId), inArray(registrations.status, ["payment_pending", "submitted"])))
     .limit(1);
 
-  if (!student) return null;
-  const events = await getParticipationsForStudents([student.id]);
-  return { ...student, events };
+  if (!student) {
+    const error = new Error("Student not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (student.checkedIn && !override) {
+    return {
+      id: student.id,
+      iiitCode: student.iiitCode,
+      iiitName: student.iiitName,
+      rollNumber: student.rollNumber,
+      studentName: student.studentName,
+      studentGender: student.studentGender,
+      checkedIn: true,
+      checkedInAt: student.checkedInAt,
+      checkedInBy: student.checkedInBy,
+      wasAlreadyCheckedIn: true,
+      previousCheckedInAt: student.checkedInAt || null,
+    };
+  }
+
+  const now = new Date();
+  await db
+    .update(students)
+    .set({
+      checkedIn: true,
+      checkedInAt: now,
+      checkedInBy: adminUsername,
+      updatedAt: now,
+    })
+    .where(eq(students.id, student.id));
+
+  return {
+    id: student.id,
+    iiitCode: student.iiitCode,
+    iiitName: student.iiitName,
+    rollNumber: student.rollNumber,
+    studentName: student.studentName,
+    studentGender: student.studentGender,
+    checkedIn: true,
+    checkedInAt: now,
+    checkedInBy: adminUsername,
+    wasAlreadyCheckedIn: Boolean(student.checkedIn),
+    previousCheckedInAt: student.checkedInAt || null,
+  };
 }
 
 /**
- * Fetch multiple students by ID in the requested order (for batch ID sheet generation).
+ * Removes a student's check-in status (undo / mistake correction).
  */
-export async function getStudentsByIds(studentIds) {
-  if (!Array.isArray(studentIds) || studentIds.length === 0) return [];
+export async function removeCheckInStudent(studentId) {
   const db = getDb();
-  const rows = await db
+  const [student] = await db
     .select({
       id: students.id,
-      iiitCode: registrations.iiitCode,
+      iiitCode: students.iiitCode,
       iiitName: registrations.iiitName,
       rollNumber: students.rollNumber,
       studentName: students.name,
       studentGender: students.gender,
       checkedIn: students.checkedIn,
       checkedInAt: students.checkedInAt,
+      checkedInBy: students.checkedInBy,
     })
     .from(students)
     .innerJoin(registrations, eq(students.registrationId, registrations.id))
-    .where(and(inArray(students.id, studentIds), inArray(registrations.status, ["payment_pending", "submitted"])));
+    .where(and(eq(students.id, studentId), inArray(registrations.status, ["payment_pending", "submitted"])))
+    .limit(1);
 
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  return studentIds.map((id) => byId.get(id)).filter(Boolean);
-}
+  if (!student) {
+    const error = new Error("Student not found");
+    error.statusCode = 404;
+    throw error;
+  }
 
-/**
- * Marks a student as checked in with a UTC timestamp.
- * Prevents duplicate check-in with 409 unless `override: true` is passed.
- */
-export async function checkInStudent(studentId, adminUsername, { override = false } = {}) {
-  const db = getDb();
-  return db.transaction(async (tx) => {
-    const [student] = await tx
-      .select({
-        id: students.id,
-        registrationId: students.registrationId,
-        iiitCode: students.iiitCode,
-        rollNumber: students.rollNumber,
-        studentName: students.name,
-        studentGender: students.gender,
-        checkedIn: students.checkedIn,
-        checkedInAt: students.checkedInAt,
-        checkedInBy: students.checkedInBy,
-      })
-      .from(students)
-      .where(eq(students.id, studentId))
-      .limit(1)
-      .for("update");
+  const now = new Date();
+  await db
+    .update(students)
+    .set({
+      checkedIn: false,
+      checkedInAt: null,
+      checkedInBy: null,
+      updatedAt: now,
+    })
+    .where(eq(students.id, student.id));
 
-    if (!student) {
-      const error = new Error("Student not found");
-      error.statusCode = 404;
-      throw error;
-    }
-
-    const [reg] = await tx
-      .select({ iiitName: registrations.iiitName, status: registrations.status })
-      .from(registrations)
-      .where(eq(registrations.id, student.registrationId))
-      .limit(1);
-
-    if (!reg || !["payment_pending", "submitted"].includes(reg.status)) {
-      const error = new Error("Student registration is not active");
-      error.statusCode = 404;
-      throw error;
-    }
-
-    if (student.checkedIn && !override) {
-      const error = new Error("Student is already checked in. Enable override to check in again.");
-      error.statusCode = 409;
-      error.details = {
-        checkedInAt: student.checkedInAt,
-        checkedInBy: student.checkedInBy,
-      };
-      throw error;
-    }
-
-    const now = new Date();
-    await tx
-      .update(students)
-      .set({
-        checkedIn: true,
-        checkedInAt: now,
-        checkedInBy: adminUsername,
-        updatedAt: now,
-      })
-      .where(eq(students.id, student.id));
-
-    return {
-      id: student.id,
-      iiitCode: student.iiitCode,
-      iiitName: reg.iiitName,
-      rollNumber: student.rollNumber,
-      studentName: student.studentName,
-      studentGender: student.studentGender,
-      checkedIn: true,
-      checkedInAt: now,
-      checkedInBy: adminUsername,
-      wasAlreadyCheckedIn: Boolean(student.checkedIn),
-      previousCheckedInAt: student.checkedInAt || null,
-    };
-  });
+  return {
+    id: student.id,
+    iiitCode: student.iiitCode,
+    iiitName: student.iiitName,
+    rollNumber: student.rollNumber,
+    studentName: student.studentName,
+    studentGender: student.studentGender,
+    checkedIn: false,
+    checkedInAt: null,
+    checkedInBy: null,
+    wasCheckedIn: Boolean(student.checkedIn),
+    previousCheckedInAt: student.checkedInAt || null,
+    previousCheckedInBy: student.checkedInBy || null,
+  };
 }

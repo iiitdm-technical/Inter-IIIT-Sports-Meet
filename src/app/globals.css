@@ -433,6 +433,15 @@ p {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.3; }
 }
+@keyframes loading-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.loading-bar-slide {
+  width: 35%;
+  animation: loading-slide 1.15s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
+  .loading-bar-slide { animation: none; width: 100%; }
 }
