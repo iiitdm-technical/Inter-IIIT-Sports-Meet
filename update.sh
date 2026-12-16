@@ -96,6 +96,12 @@ git archive --format=tar HEAD -- . \
   tar -xf - -C "$release"
 cp -- "$shared_env" "$release/.env"
 chmod 600 "$release/.env"
+shared_apk="$deploy_root/shared/live-score-app.apk"
+if [[ -f "$shared_apk" && -r "$shared_apk" ]]; then
+  mkdir -p -- "$release/public/assets"
+  ln -f -- "$shared_apk" "$release/public/assets/live-score-app.apk" 2>/dev/null \
+    || ln -sfn -- "$shared_apk" "$release/public/assets/live-score-app.apk"
+fi
 [[ -f "$release/ecosystem.config.cjs" && -f "$release/package.json" ]] || die "release is missing its package or PM2 configuration"
 
 run_step npm --prefix "$release" ci --include=dev

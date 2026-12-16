@@ -47,3 +47,6 @@ next-env.d.ts
 /.playwright-cli/
 /output/
 /tests/e2e/output/
+
+# large binary assets managed outside git
+/public/assets/live-score-app.apk
