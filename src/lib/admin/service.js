@@ -5,6 +5,7 @@ import { describeEarlierPayment, earlierPaymentFrom, listEarlierPayments } from 
 import { getSlotKey } from "../registration/client-utils.js";
 import { deleteProof, listProofs } from "../storage/index.js";
 import { getStorageSummary } from "../storage/usage.js";
+import { buildRosterOccupancy, validateMemberEdit } from "./member-edit.js";
 
 function affectedRows(result) {
   return Number(result?.[0]?.affectedRows ?? result?.affectedRows ?? 0);
@@ -730,4 +731,262 @@ export async function removeCheckInStudent(studentId) {
     previousCheckedInAt: student.checkedInAt || null,
     previousCheckedInBy: student.checkedInBy || null,
   };
+}
+
+/**
+ * Loads one IIIT's locked roster and live per-slot occupancy for the Admin
+ * Edit Members panel.
+ */
+export async function getInstituteMembersForEdit(iiitCode) {
+  const db = getDb();
+  const [registration] = await db
+    .select({
+      id: registrations.id,
+      iiitCode: registrations.iiitCode,
+      iiitName: registrations.iiitName,
+      status: registrations.status,
+      totalStudentsCount: registrations.totalStudentsCount,
+      submittedAt: registrations.submittedAt,
+    })
+    .from(registrations)
+    .where(and(eq(registrations.iiitCode, iiitCode), inArray(registrations.status, ["payment_pending", "submitted"])))
+    .limit(1);
+
+  if (!registration) {
+    const error = new Error("No locked registration found for this IIIT");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const [studentRows, participationRows] = await Promise.all([
+    db
+      .select({
+        id: students.id,
+        registrationId: students.registrationId,
+        iiitCode: students.iiitCode,
+        rollNumber: students.rollNumber,
+        studentName: students.name,
+        studentGender: students.gender,
+        checkedIn: students.checkedIn,
+        checkedInAt: students.checkedInAt,
+        checkedInBy: students.checkedInBy,
+        updatedAt: students.updatedAt,
+      })
+      .from(students)
+      .where(eq(students.registrationId, registration.id))
+      .orderBy(students.name, students.rollNumber),
+    db
+      .select({
+        id: studentEventParticipations.id,
+        studentId: studentEventParticipations.studentId,
+        sportId: studentEventParticipations.sportId,
+        eventId: studentEventParticipations.eventId,
+        eventGender: studentEventParticipations.gender,
+        isReserve: studentEventParticipations.isReserve,
+      })
+      .from(studentEventParticipations)
+      .where(eq(studentEventParticipations.registrationId, registration.id))
+      .orderBy(studentEventParticipations.sportId, studentEventParticipations.eventId),
+  ]);
+
+  const byStudent = new Map();
+  for (const p of participationRows) {
+    if (!byStudent.has(p.studentId)) byStudent.set(p.studentId, []);
+    byStudent.get(p.studentId).push({
+      sportId: p.sportId,
+      eventId: p.eventId,
+      eventGender: p.eventGender,
+      isReserve: Boolean(p.isReserve),
+    });
+  }
+
+  const normalizedStudents = studentRows.map((row) => ({
+    ...row,
+    iiitName: registration.iiitName,
+    checkedIn: Boolean(row.checkedIn),
+    events: byStudent.get(row.id) || [],
+  }));
+
+  const occupancy = buildRosterOccupancy(
+    studentRows.map((s) => ({ id: s.id, gender: s.studentGender })),
+    participationRows
+  );
+
+  return {
+    registration,
+    students: normalizedStudents,
+    occupancy,
+  };
+}
+
+/**
+ * Updates a single student's name, roll number, and/or sport participations
+ * atomically while enforcing the IIIT's rulebook quotas and team limits.
+ */
+export async function updateStudentMember(studentId, { name, rollNumber, events }) {
+  const db = getDb();
+
+  return db.transaction(async (tx) => {
+    const [target] = await tx
+      .select({
+        id: students.id,
+        registrationId: students.registrationId,
+        iiitCode: students.iiitCode,
+        rollNumber: students.rollNumber,
+        name: students.name,
+        gender: students.gender,
+        checkedIn: students.checkedIn,
+        checkedInAt: students.checkedInAt,
+        checkedInBy: students.checkedInBy,
+      })
+      .from(students)
+      .where(eq(students.id, studentId))
+      .limit(1);
+
+    if (!target) {
+      const error = new Error("Student not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const [registration] = await tx
+      .select({
+        id: registrations.id,
+        iiitCode: registrations.iiitCode,
+        iiitName: registrations.iiitName,
+        status: registrations.status,
+      })
+      .from(registrations)
+      .where(and(eq(registrations.id, target.registrationId), inArray(registrations.status, ["payment_pending", "submitted"])))
+      .limit(1)
+      .for("update");
+
+    if (!registration) {
+      const error = new Error("This student's registration is no longer locked");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const [rosterStudents, rosterParticipations] = await Promise.all([
+      tx
+        .select({
+          id: students.id,
+          rollNumber: students.rollNumber,
+          name: students.name,
+          gender: students.gender,
+        })
+        .from(students)
+        .where(eq(students.registrationId, registration.id)),
+      tx
+        .select({
+          id: studentEventParticipations.id,
+          studentId: studentEventParticipations.studentId,
+          sportId: studentEventParticipations.sportId,
+          eventId: studentEventParticipations.eventId,
+          gender: studentEventParticipations.gender,
+          isReserve: studentEventParticipations.isReserve,
+        })
+        .from(studentEventParticipations)
+        .where(eq(studentEventParticipations.registrationId, registration.id)),
+    ]);
+
+    const previousEvents = rosterParticipations
+      .filter((p) => p.studentId === studentId)
+      .map((p) => ({
+        sportId: p.sportId,
+        eventId: p.eventId,
+        eventGender: p.gender,
+        isReserve: Boolean(p.isReserve),
+      }));
+
+    const validation = validateMemberEdit({
+      students: rosterStudents,
+      participations: rosterParticipations,
+      targetStudentId: studentId,
+      nextName: name,
+      nextRollNumber: rollNumber,
+      nextEvents: events,
+    });
+
+    if (!validation.isValid) {
+      const isDuplicateRoll = validation.errors.some((msg) => msg.includes("already assigned"));
+      const error = new Error(validation.errors[0] || "Invalid member update");
+      error.statusCode = isDuplicateRoll ? 409 : 400;
+      error.details = validation.errors;
+      throw error;
+    }
+
+    const now = new Date();
+    const { normalizedName, normalizedRollNumber, normalizedEvents } = validation;
+
+    await tx
+      .update(students)
+      .set({
+        name: normalizedName,
+        rollNumber: normalizedRollNumber,
+        updatedAt: now,
+      })
+      .where(eq(students.id, studentId));
+
+    // Replace participations for this student inside the locked transaction
+    await tx
+      .delete(studentEventParticipations)
+      .where(eq(studentEventParticipations.studentId, studentId));
+
+    if (normalizedEvents.length > 0) {
+      await tx.insert(studentEventParticipations).values(
+        normalizedEvents.map((ev) => ({
+          registrationId: registration.id,
+          studentId,
+          sportId: ev.sportId,
+          eventId: ev.eventId,
+          gender: ev.gender,
+          isReserve: ev.isReserve,
+        }))
+      );
+    }
+
+    // Recompute occupancy after the update
+    const updatedParticipations = [
+      ...rosterParticipations.filter((p) => p.studentId !== studentId),
+      ...normalizedEvents.map((ev) => ({
+        studentId,
+        sportId: ev.sportId,
+        eventId: ev.eventId,
+        gender: ev.gender,
+        isReserve: ev.isReserve,
+      })),
+    ];
+
+    const occupancy = buildRosterOccupancy(rosterStudents, updatedParticipations);
+
+    return {
+      student: {
+        id: target.id,
+        registrationId: target.registrationId,
+        iiitCode: registration.iiitCode,
+        iiitName: registration.iiitName,
+        rollNumber: normalizedRollNumber,
+        studentName: normalizedName,
+        studentGender: target.gender,
+        checkedIn: Boolean(target.checkedIn),
+        checkedInAt: target.checkedInAt || null,
+        checkedInBy: target.checkedInBy || null,
+        updatedAt: now,
+        events: normalizedEvents.map((ev) => ({
+          sportId: ev.sportId,
+          eventId: ev.eventId,
+          eventGender: ev.gender,
+          isReserve: ev.isReserve,
+        })),
+      },
+      previous: {
+        studentName: target.name,
+        rollNumber: target.rollNumber,
+        events: previousEvents,
+      },
+      warnings: validation.warnings,
+      occupancy,
+    };
+  });
 }

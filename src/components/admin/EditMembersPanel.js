@@ -1,0 +1,936 @@
+"use client";
+
+import { useState, useMemo, useCallback } from "react";
+import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, ShieldAlert } from "lucide-react";
+import { getSportName, getEventName, getCategoryLabel } from "@/lib/registration/labels";
+import { normalizeName, normalizeRoll } from "@/lib/registration/identity";
+import {
+  buildRosterOccupancy,
+  computeStudentQuotas,
+  getEditableSportsCatalog,
+  makeOccupancyKey,
+} from "@/lib/admin/member-edit";
+
+function eventKey(ev) {
+  return `${String(ev.sportId).toLowerCase()}|${String(ev.eventId).toLowerCase()}|${ev.eventGender}|${ev.isReserve ? "R" : "M"}`;
+}
+
+function sameEventsList(a, b) {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a.map(eventKey));
+  return b.every((item) => setA.has(eventKey(item)));
+}
+
+export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
+  const lockedInstitutes = useMemo(
+    () =>
+      institutes
+        .filter((inst) => inst.isSubmitted)
+        .sort((a, b) => (a.iiitName || "").localeCompare(b.iiitName || "")),
+    [institutes]
+  );
+
+  const [selectedIiit, setSelectedIiit] = useState("");
+  const [rosterLoading, setRosterLoading] = useState(false);
+  const [rosterError, setRosterError] = useState("");
+  const [registrationInfo, setRegistrationInfo] = useState(null);
+  const [members, setMembers] = useState([]);
+
+  // Search & list filters
+  const [searchQuery, setSearchQuery] = useState("");
+  const [genderFilter, setGenderFilter] = useState("ALL");
+
+  // Selected member & draft state
+  const [selectedId, setSelectedId] = useState(null);
+  const [draftName, setDraftName] = useState("");
+  const [draftRoll, setDraftRoll] = useState("");
+  const [draftEvents, setDraftEvents] = useState([]);
+
+  // Add-sport picker state
+  const [pickerSportId, setPickerSportId] = useState("");
+  const [pickerOptionKey, setPickerOptionKey] = useState("");
+  const [pickerRole, setPickerRole] = useState("main");
+
+  // Save state
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saveDetails, setSaveDetails] = useState([]);
+  const [saveSuccess, setSaveSuccess] = useState("");
+  const [saveWarnings, setSaveWarnings] = useState([]);
+
+  const loadInstituteRoster = useCallback(async (iiitCode, { preserveSelectedId = null } = {}) => {
+    if (!iiitCode) {
+      setRegistrationInfo(null);
+      setMembers([]);
+      setSelectedId(null);
+      return;
+    }
+    setRosterLoading(true);
+    setRosterError("");
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    setSaveWarnings([]);
+    try {
+      const res = await fetch(`/api/admin/members?iiitCode=${encodeURIComponent(iiitCode)}`);
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data) {
+        throw new Error(payload?.error || "Could not load institute members");
+      }
+      const nextMembers = payload.data.students || [];
+      setRegistrationInfo(payload.data.registration || null);
+      setMembers(nextMembers);
+
+      const keepMember =
+        preserveSelectedId != null
+          ? nextMembers.find((m) => m.id === preserveSelectedId)
+          : nextMembers[0];
+      if (keepMember) {
+        setSelectedId(keepMember.id);
+        setDraftName(keepMember.studentName);
+        setDraftRoll(keepMember.rollNumber);
+        setDraftEvents(keepMember.events || []);
+      } else {
+        setSelectedId(null);
+        setDraftName("");
+        setDraftRoll("");
+        setDraftEvents([]);
+      }
+    } catch (err) {
+      setRosterError(err.message || "Failed to load institute members");
+      setRegistrationInfo(null);
+      setMembers([]);
+      setSelectedId(null);
+    } finally {
+      setRosterLoading(false);
+    }
+  }, []);
+
+  const handleIiitChange = (iiitCode) => {
+    setSelectedIiit(iiitCode);
+    setSearchQuery("");
+    setGenderFilter("ALL");
+    setPickerSportId("");
+    setPickerOptionKey("");
+    setPickerRole("main");
+    loadInstituteRoster(iiitCode);
+  };
+
+  const selectedMember = useMemo(
+    () => members.find((m) => m.id === selectedId) || null,
+    [members, selectedId]
+  );
+
+  const selectMember = (member) => {
+    setSelectedId(member.id);
+    setDraftName(member.studentName);
+    setDraftRoll(member.rollNumber);
+    setDraftEvents(member.events || []);
+    setPickerSportId("");
+    setPickerOptionKey("");
+    setPickerRole("main");
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    setSaveWarnings([]);
+  };
+
+  // Filtered member list
+  const filteredMembers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return members.filter((m) => {
+      if (genderFilter !== "ALL" && m.studentGender !== genderFilter) return false;
+      if (!q) return true;
+      if (m.studentName.toLowerCase().includes(q)) return true;
+      if (m.rollNumber.toLowerCase().includes(q)) return true;
+      return (m.events || []).some((ev) =>
+        getSportName(ev.sportId).toLowerCase().includes(q)
+      );
+    });
+  }, [members, searchQuery, genderFilter]);
+
+  // Live occupancy of all OTHER students in this IIIT (excluding selectedMember)
+  const otherOccupancy = useMemo(() => {
+    if (!selectedMember) return {};
+    const flatParticipations = [];
+    for (const m of members) {
+      if (m.id === selectedMember.id) continue;
+      for (const ev of m.events || []) {
+        flatParticipations.push({
+          studentId: m.id,
+          sportId: ev.sportId,
+          eventId: ev.eventId,
+          eventGender: ev.eventGender,
+          isReserve: ev.isReserve,
+        });
+      }
+    }
+    return buildRosterOccupancy(
+      members.map((m) => ({ id: m.id, gender: m.studentGender })),
+      flatParticipations
+    );
+  }, [members, selectedMember]);
+
+  // Quotas and editable sports catalog for the selected member's current draft
+  const quotas = useMemo(() => computeStudentQuotas(draftEvents), [draftEvents]);
+
+  const sportsCatalog = useMemo(() => {
+    if (!selectedMember) return [];
+    return getEditableSportsCatalog(selectedMember.studentGender, draftEvents, otherOccupancy);
+  }, [selectedMember, draftEvents, otherOccupancy]);
+
+  const selectedCatalogSport = useMemo(
+    () => sportsCatalog.find((s) => s.sportId === pickerSportId) || null,
+    [sportsCatalog, pickerSportId]
+  );
+
+  const selectedOption = useMemo(() => {
+    if (!selectedCatalogSport || !pickerOptionKey) return null;
+    return (
+      selectedCatalogSport.options.find(
+        (opt) => `${opt.eventGender}|${opt.eventId}` === pickerOptionKey
+      ) || null
+    );
+  }, [selectedCatalogSport, pickerOptionKey]);
+
+  const handlePickerSportChange = (nextSportId) => {
+    setPickerSportId(nextSportId);
+    const sport = sportsCatalog.find((s) => s.sportId === nextSportId);
+    if (sport && sport.options.length === 1) {
+      const only = sport.options[0];
+      setPickerOptionKey(`${only.eventGender}|${only.eventId}`);
+      setPickerRole(!only.canAddMain && only.canAddReserve ? "reserve" : "main");
+    } else {
+      setPickerOptionKey("");
+      setPickerRole("main");
+    }
+  };
+
+  const handlePickerOptionChange = (nextKey) => {
+    setPickerOptionKey(nextKey);
+    const opt = selectedCatalogSport?.options.find(
+      (item) => `${item.eventGender}|${item.eventId}` === nextKey
+    );
+    if (opt && !opt.canAddMain && opt.canAddReserve) {
+      setPickerRole("reserve");
+    } else {
+      setPickerRole("main");
+    }
+  };
+
+  // Live duplicate roll check within the selected IIIT
+  const normalizedDraftName = normalizeName(draftName);
+  const normalizedDraftRoll = normalizeRoll(draftRoll);
+
+  const duplicateRollOwner = useMemo(() => {
+    if (!selectedMember || !normalizedDraftRoll) return null;
+    return (
+      members.find(
+        (m) => m.id !== selectedMember.id && normalizeRoll(m.rollNumber) === normalizedDraftRoll
+      ) || null
+    );
+  }, [members, selectedMember, normalizedDraftRoll]);
+
+  const hasChanges = useMemo(() => {
+    if (!selectedMember) return false;
+    if (normalizedDraftName !== normalizeName(selectedMember.studentName)) return true;
+    if (normalizedDraftRoll !== normalizeRoll(selectedMember.rollNumber)) return true;
+    return !sameEventsList(draftEvents, selectedMember.events || []);
+  }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftEvents]);
+
+  const changeSummary = useMemo(() => {
+    if (!selectedMember) return [];
+    const parts = [];
+    if (normalizedDraftName !== normalizeName(selectedMember.studentName)) parts.push("Name updated");
+    if (normalizedDraftRoll !== normalizeRoll(selectedMember.rollNumber)) parts.push("Roll number updated");
+    const origKeys = new Set((selectedMember.events || []).map(eventKey));
+    const draftKeys = new Set(draftEvents.map(eventKey));
+    let added = 0;
+    let removed = 0;
+    for (const k of draftKeys) if (!origKeys.has(k)) added += 1;
+    for (const k of origKeys) if (!draftKeys.has(k)) removed += 1;
+    if (added > 0) parts.push(`+${added} event${added === 1 ? "" : "s"}`);
+    if (removed > 0) parts.push(`-${removed} event${removed === 1 ? "" : "s"}`);
+    return parts;
+  }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftEvents]);
+
+  const handleAddEvent = () => {
+    if (!selectedOption) return;
+    const isReserve = pickerRole === "reserve";
+    if (isReserve && !selectedOption.canAddReserve) return;
+    if (!isReserve && !selectedOption.canAddMain) return;
+
+    setDraftEvents((prev) => [
+      ...prev,
+      {
+        sportId: selectedOption.sportId,
+        eventId: selectedOption.eventId,
+        eventGender: selectedOption.eventGender,
+        isReserve,
+      },
+    ]);
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    if (selectedCatalogSport?.options.length === 1) {
+      setPickerSportId("");
+    }
+    setPickerOptionKey("");
+    setPickerRole("main");
+  };
+
+  const handleRemoveEvent = (index) => {
+    if (draftEvents.length <= 1) return;
+    setDraftEvents((prev) => prev.filter((_, idx) => idx !== index));
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+  };
+
+  const handleReset = () => {
+    if (!selectedMember) return;
+    setDraftName(selectedMember.studentName);
+    setDraftRoll(selectedMember.rollNumber);
+    setDraftEvents(selectedMember.events || []);
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    setSaveWarnings([]);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!selectedMember || !hasChanges || saving) return;
+    if (!normalizedDraftName || !normalizedDraftRoll || duplicateRollOwner || draftEvents.length === 0) {
+      return;
+    }
+
+    setSaving(true);
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    setSaveWarnings([]);
+
+    try {
+      const res = await fetch(`/api/admin/students/${selectedMember.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: draftName,
+          rollNumber: draftRoll,
+          events: draftEvents.map((ev) => ({
+            sportId: ev.sportId,
+            eventId: ev.eventId,
+            eventGender: ev.eventGender,
+            isReserve: Boolean(ev.isReserve),
+          })),
+        }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data?.student) {
+        setSaveError(payload?.error || "Could not save member changes");
+        setSaveDetails(Array.isArray(payload?.details) ? payload.details : []);
+        return;
+      }
+
+      const updated = payload.data.student;
+      setMembers((prev) =>
+        prev.map((m) => (m.id === updated.id ? updated : m))
+      );
+      setDraftName(updated.studentName);
+      setDraftRoll(updated.rollNumber);
+      setDraftEvents(updated.events || []);
+      setSaveSuccess(`Saved changes for ${updated.studentName} (${updated.rollNumber}).`);
+      setSaveWarnings(payload.data.warnings || []);
+      if (onMemberUpdated) onMemberUpdated();
+    } catch {
+      setSaveError("Network error while saving member changes. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const normalSportsCatalog = sportsCatalog.filter((s) => !s.isExemptFromSportLimit);
+  const exemptSportsCatalog = sportsCatalog.filter((s) => s.isExemptFromSportLimit);
+
+  return (
+    <section aria-labelledby="edit-members-heading" className="space-y-5">
+      {/* Section Header */}
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p className="eyebrow">Admin Roster Corrections</p>
+          <h2 id="edit-members-heading" className="heading-section mt-1 text-[2rem]">
+            Edit Members
+          </h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Select an IIIT, find a registered student, and update their name, roll number, or sport entries within rulebook limits.
+          </p>
+        </div>
+        {selectedIiit && (
+          <button
+            type="button"
+            onClick={() => loadInstituteRoster(selectedIiit, { preserveSelectedId: selectedId })}
+            disabled={rosterLoading}
+            className="btn btn-outline btn-sm"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${rosterLoading ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span>Refresh Roster</span>
+          </button>
+        )}
+      </div>
+
+      {/* Top IIIT Selector + Search Bar */}
+      <div className="card p-4 sm:p-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div>
+            <label htmlFor="edit-member-iiit" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-muted">
+              1. Select IIIT
+            </label>
+            <select
+              id="edit-member-iiit"
+              value={selectedIiit}
+              onChange={(e) => handleIiitChange(e.target.value)}
+              className="w-full rounded-control border border-line bg-paper px-3 py-2.5 text-sm font-medium text-ink focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+            >
+              <option value="">— Choose an IIIT ({lockedInstitutes.length} submitted) —</option>
+              {lockedInstitutes.map((inst) => (
+                <option key={inst.iiitCode} value={inst.iiitCode}>
+                  {inst.iiitName} ({inst.totalStudentsCount} students)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="edit-member-search" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-muted">
+              2. Search Member
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+              <input
+                id="edit-member-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                disabled={!selectedIiit || rosterLoading}
+                placeholder={selectedIiit ? "Search by name, roll number, or sport…" : "Select an IIIT first"}
+                className="w-full rounded-control border border-line bg-paper py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20 disabled:bg-ivory/70 disabled:text-ink-muted"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {rosterError && (
+        <div role="alert" className="rounded-card border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+          {rosterError}
+        </div>
+      )}
+
+      {!selectedIiit ? (
+        <div className="card p-10 text-center">
+          <UserPen className="mx-auto h-9 w-9 text-brand-primary/60" aria-hidden="true" />
+          <p className="mt-3 font-display text-xl font-bold uppercase text-ink">Select an IIIT to begin</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Choose an institute above to load its registered members and live team slot counts.
+          </p>
+        </div>
+      ) : rosterLoading ? (
+        <div className="card p-10 text-center">
+          <p className="text-sm font-semibold text-ink-soft">Loading institute roster and team limits…</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+          {/* Left column: Member list */}
+          <div className="card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ivory/70 px-4 py-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                Members ({filteredMembers.length}/{members.length})
+              </span>
+              <div className="flex gap-1" role="group" aria-label="Filter by gender">
+                {[["ALL", "All"], ["M", "Men"], ["F", "Women"]].map(([code, label]) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setGenderFilter(code)}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold transition-colors ${
+                      genderFilter === code
+                        ? "bg-brand-primary text-white"
+                        : "bg-paper text-ink-soft hover:bg-ivory-dark"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="max-h-[68vh] divide-y divide-line overflow-y-auto bg-paper">
+              {filteredMembers.length === 0 ? (
+                <p className="px-4 py-10 text-center text-sm text-ink-muted">
+                  No members match your search.
+                </p>
+              ) : (
+                filteredMembers.map((member) => {
+                  const active = member.id === selectedId;
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      onClick={() => selectMember(member)}
+                      className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                        active
+                          ? "bg-green-wash/80 ring-1 ring-inset ring-brand-primary/30"
+                          : "hover:bg-ivory/70"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-ink">{member.studentName}</p>
+                        <p className="mt-0.5 font-mono text-xs text-ink-soft">{member.rollNumber}</p>
+                        <p className="mt-1 text-xs text-ink-muted">
+                          {(member.events || []).length} {(member.events || []).length === 1 ? "event" : "events"}
+                          {member.checkedIn ? " · Checked in" : ""}
+                        </p>
+                      </div>
+                      <span className={`chip shrink-0 ${member.studentGender === "F" ? "chip-gold" : ""}`}>
+                        {member.studentGender}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* Right column: Full Details & Editor */}
+          {!selectedMember ? (
+            <div className="card p-10 text-center text-sm text-ink-muted">
+              Select a member from the list to view full details and edit.
+            </div>
+          ) : (
+            <form onSubmit={handleSave} className="card card-accent overflow-hidden">
+              {/* Member Header & Full Details */}
+              <div className="border-b border-line bg-ivory/60 px-5 py-5 sm:px-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`chip ${selectedMember.studentGender === "F" ? "chip-gold" : ""}`}>
+                        {selectedMember.studentGender === "M" ? "Men (M)" : "Women (F)"}
+                      </span>
+                      <span className="chip">
+                        {registrationInfo?.status === "submitted" ? "Submitted" : "Payment Pending"}
+                      </span>
+                      {selectedMember.checkedIn ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-brand-primary">
+                          Checked In
+                          {selectedMember.checkedInBy ? ` by ${selectedMember.checkedInBy}` : ""}
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-ivory-dark px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+                          Not checked in
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-2.5 font-display text-2xl font-bold uppercase text-ink sm:text-3xl">
+                      {selectedMember.studentName}
+                    </h3>
+                    <p className="mt-0.5 text-sm text-ink-soft">
+                      <span className="font-mono font-semibold text-ink">{selectedMember.rollNumber}</span>
+                      {" · "}
+                      {selectedMember.iiitName}
+                    </p>
+                    {selectedMember.checkedIn && selectedMember.checkedInAt && (
+                      <p className="mt-1 text-xs text-ink-muted">
+                        Checked in on{" "}
+                        {new Date(selectedMember.checkedInAt).toLocaleString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Live Quota Summary */}
+                <dl className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <div className="rounded-control border border-line bg-paper px-3 py-2">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Normal Sports</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-ink">
+                      {quotas.normalSportsCount} / {quotas.maxNormalSports}
+                      {quotas.normalSports.length > 0 && (
+                        <span className="ml-1.5 text-xs font-normal text-ink-soft">
+                          ({quotas.normalSports.map(getSportName).join(", ")})
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="rounded-control border border-line bg-paper px-3 py-2">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Athletics Indiv.</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-ink">
+                      {quotas.athleticsIndividualCount} / {quotas.maxAthleticsIndividual}
+                      <span className="ml-1.5 text-xs font-normal text-ink-muted">(relays exempt)</span>
+                    </dd>
+                  </div>
+                  <div className="rounded-control border border-line bg-paper px-3 py-2">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Aquatics Indiv.</dt>
+                    <dd className="mt-0.5 text-sm font-bold text-ink">
+                      {quotas.aquaticsIndividualCount} / {quotas.maxAquaticsIndividual}
+                      <span className="ml-1.5 text-xs font-normal text-ink-muted">(relays exempt)</span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="space-y-6 p-5 sm:p-6">
+                {/* Identity Fields */}
+                <div>
+                  <h4 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+                    Identity Details
+                  </h4>
+                  <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="edit-student-name" className="mb-1 block text-xs font-bold uppercase tracking-wider text-ink-muted">
+                        Student Name
+                      </label>
+                      <input
+                        id="edit-student-name"
+                        type="text"
+                        required
+                        maxLength={128}
+                        value={draftName}
+                        onChange={(e) => {
+                          setDraftName(e.target.value);
+                          setSaveSuccess("");
+                        }}
+                        className="w-full rounded-control border border-line bg-paper px-3 py-2 text-sm font-medium text-ink focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                      />
+                      {draftName && normalizedDraftName !== draftName && (
+                        <p className="mt-1 text-xs text-ink-muted">
+                          Will save as: <span className="font-semibold text-ink">{normalizedDraftName}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="edit-student-roll" className="mb-1 block text-xs font-bold uppercase tracking-wider text-ink-muted">
+                        Roll Number
+                      </label>
+                      <input
+                        id="edit-student-roll"
+                        type="text"
+                        required
+                        maxLength={64}
+                        value={draftRoll}
+                        onChange={(e) => {
+                          setDraftRoll(e.target.value);
+                          setSaveSuccess("");
+                        }}
+                        className={`w-full rounded-control border bg-paper px-3 py-2 font-mono text-sm font-medium text-ink focus:outline-none focus:ring-2 ${
+                          duplicateRollOwner
+                            ? "border-red-400 focus:border-red-500 focus:ring-red-200"
+                            : "border-line focus:border-brand-primary focus:ring-brand-primary/20"
+                        }`}
+                      />
+                      {duplicateRollOwner ? (
+                        <p className="mt-1 text-xs font-semibold text-red-700">
+                          Already assigned to {duplicateRollOwner.studentName} in this IIIT.
+                        </p>
+                      ) : draftRoll && normalizedDraftRoll !== draftRoll ? (
+                        <p className="mt-1 text-xs text-ink-muted">
+                          Will save as: <span className="font-mono font-semibold text-ink">{normalizedDraftRoll}</span>
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Current Sports & Events */}
+                <div className="border-t border-line pt-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+                      Sports &amp; Events ({draftEvents.length})
+                    </h4>
+                    <span className="meta">Gender is locked ({selectedMember.studentGender})</span>
+                  </div>
+
+                  <ul className="mt-3 space-y-2">
+                    {draftEvents.map((ev, idx) => {
+                      const occKey = makeOccupancyKey(ev.sportId, ev.eventGender, ev.eventId);
+                      const other = otherOccupancy[occKey] || { mainCount: 0, reserveCount: 0 };
+                      const matchingOpt = sportsCatalog
+                        .find((s) => s.sportId === ev.sportId)
+                        ?.options.find((o) => o.eventId === ev.eventId && o.eventGender === ev.eventGender);
+
+                      const totalMain = other.mainCount + (ev.isReserve ? 0 : 1);
+                      const totalRes = other.reserveCount + (ev.isReserve ? 1 : 0);
+
+                      return (
+                        <li
+                          key={`${ev.sportId}|${ev.eventId}|${ev.eventGender}|${ev.isReserve ? "R" : "M"}`}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-ivory/50 px-3.5 py-2.5"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-bold text-ink">
+                                {getSportName(ev.sportId)}
+                              </span>
+                              {ev.eventId !== "team" && (
+                                <span className="text-sm font-medium text-ink-soft">
+                                  · {getEventName(ev.sportId, ev.eventId, ev.eventGender)}
+                                </span>
+                              )}
+                              <span className={`chip ${ev.isReserve ? "chip-gold" : ""}`}>
+                                {getCategoryLabel(ev.eventGender)}
+                                {ev.isReserve ? " · Reserve" : ""}
+                              </span>
+                            </div>
+                            {matchingOpt && (
+                              <p className="mt-0.5 text-xs text-ink-muted">
+                                Team/slot occupancy: {totalMain}/{matchingOpt.maxMain} main
+                                {matchingOpt.maxReserves > 0 ? ` · ${totalRes}/${matchingOpt.maxReserves} reserve` : ""}
+                              </p>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={draftEvents.length <= 1}
+                            onClick={() => handleRemoveEvent(idx)}
+                            title={draftEvents.length <= 1 ? "Member must remain in at least one event" : "Remove event"}
+                            className="inline-flex items-center gap-1 rounded-control border border-red-200 bg-paper px-2.5 py-1.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-45"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Remove</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {draftEvents.length <= 1 && (
+                    <p className="mt-2 text-xs text-ink-muted">
+                      Every registered member must remain in at least 1 sport or event. Add a new sport first if you want to swap this one out.
+                    </p>
+                  )}
+
+                  {/* Add Sport / Event Box */}
+                  <div className="mt-4 rounded-card border border-line bg-ivory/70 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                      Add Sport / Event
+                    </p>
+                    <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="add-sport-select" className="sr-only">Sport</label>
+                        <select
+                          id="add-sport-select"
+                          value={pickerSportId}
+                          onChange={(e) => handlePickerSportChange(e.target.value)}
+                          className="w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        >
+                          <option value="">— Select sport —</option>
+                          <optgroup label={`Normal Sports (${quotas.normalSportsCount}/${quotas.maxNormalSports} used)`}>
+                            {normalSportsCatalog.map((sport) => {
+                              const opt = sport.options[0];
+                              const statusText = opt.alreadyEntered
+                                ? "Entered"
+                                : opt.canAddMain
+                                  ? `${opt.mainUsed}/${opt.maxMain}`
+                                  : opt.mainReason;
+                              return (
+                                <option key={sport.sportId} value={sport.sportId}>
+                                  {sport.sportName} ({getCategoryLabel(opt.eventGender)}) — {statusText}
+                                </option>
+                              );
+                            })}
+                          </optgroup>
+                          <optgroup label="Exempt Sports (Athletics, Aquatics, Powerlifting)">
+                            {exemptSportsCatalog.map((sport) => (
+                              <option key={sport.sportId} value={sport.sportId}>
+                                {sport.sportName}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </select>
+                      </div>
+
+                      {selectedCatalogSport && selectedCatalogSport.options.length > 1 && (
+                        <div>
+                          <label htmlFor="add-event-select" className="sr-only">Event</label>
+                          <select
+                            id="add-event-select"
+                            value={pickerOptionKey}
+                            onChange={(e) => handlePickerOptionChange(e.target.value)}
+                            className="w-full rounded-control border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                          >
+                            <option value="">— Select event —</option>
+                            {selectedCatalogSport.options.map((opt) => {
+                              const key = `${opt.eventGender}|${opt.eventId}`;
+                              const available = opt.canAddMain || opt.canAddReserve;
+                              const label = opt.alreadyEntered
+                                ? "Entered"
+                                : available
+                                  ? `${opt.mainUsed}/${opt.maxMain}${opt.maxReserves > 0 ? ` · res ${opt.reserveUsed}/${opt.maxReserves}` : ""}`
+                                  : opt.mainReason;
+                              return (
+                                <option key={key} value={key}>
+                                  {opt.eventName} ({getCategoryLabel(opt.eventGender)}) — {label}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    {selectedOption && (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3">
+                        <div className="space-y-1 text-xs">
+                          <p className="font-semibold text-ink">
+                            {selectedOption.sportName}
+                            {selectedOption.eventId !== "team" ? ` · ${selectedOption.eventName}` : ""}
+                            {" "}({getCategoryLabel(selectedOption.eventGender)})
+                          </p>
+                          <p className="text-ink-muted">
+                            Main: {selectedOption.mainUsed}/{selectedOption.maxMain}
+                            {selectedOption.maxReserves > 0
+                              ? ` · Reserve: ${selectedOption.reserveUsed}/${selectedOption.maxReserves}`
+                              : ""}
+                          </p>
+                          {!selectedOption.canAddMain && !selectedOption.canAddReserve && (
+                            <p className="font-semibold text-amber-800">
+                              Cannot add: {selectedOption.mainReason}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {selectedOption.maxReserves > 0 && (selectedOption.canAddMain || selectedOption.canAddReserve) && (
+                            <div className="inline-flex rounded-control border border-line bg-paper p-0.5 text-xs font-bold">
+                              <button
+                                type="button"
+                                disabled={!selectedOption.canAddMain}
+                                onClick={() => setPickerRole("main")}
+                                className={`rounded-[6px] px-2.5 py-1 transition-colors disabled:opacity-40 ${
+                                  pickerRole === "main" ? "bg-brand-primary text-white" : "text-ink-soft"
+                                }`}
+                              >
+                                Main
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!selectedOption.canAddReserve}
+                                onClick={() => setPickerRole("reserve")}
+                                className={`rounded-[6px] px-2.5 py-1 transition-colors disabled:opacity-40 ${
+                                  pickerRole === "reserve" ? "bg-brand-accent text-white" : "text-ink-soft"
+                                }`}
+                              >
+                                Reserve
+                              </button>
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={handleAddEvent}
+                            disabled={
+                              pickerRole === "reserve"
+                                ? !selectedOption.canAddReserve
+                                : !selectedOption.canAddMain
+                            }
+                            className="btn btn-primary btn-sm"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Add</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Status Banners */}
+                {saveError && (
+                  <div role="alert" className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <div className="flex items-start gap-2 font-bold">
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{saveError}</span>
+                    </div>
+                    {saveDetails.length > 1 && (
+                      <ul className="mt-2 list-disc space-y-1 pl-6 text-xs">
+                        {saveDetails.slice(1).map((detail, i) => (
+                          <li key={i}>{detail}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                {saveSuccess && (
+                  <div role="status" className="rounded-control border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-brand-primary">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{saveSuccess}</span>
+                    </div>
+                  </div>
+                )}
+
+                {saveWarnings.length > 0 && (
+                  <div role="status" className="rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                    <div className="flex items-start gap-2 font-bold">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Relay reminder:</span>
+                    </div>
+                    <ul className="mt-1 list-disc space-y-1 pl-6">
+                      {saveWarnings.map((w, i) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Action Footer */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+                  <div className="text-xs text-ink-muted">
+                    {hasChanges ? (
+                      <span className="font-semibold text-ink">
+                        Pending changes: {changeSummary.join(" · ")}
+                      </span>
+                    ) : (
+                      <span>No unsaved changes.</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      disabled={!hasChanges || saving}
+                      className="btn btn-outline btn-sm"
+                    >
+                      Reset
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={
+                        !hasChanges ||
+                        saving ||
+                        !normalizedDraftName ||
+                        !normalizedDraftRoll ||
+                        Boolean(duplicateRollOwner) ||
+                        draftEvents.length === 0
+                      }
+                      className="btn btn-primary btn-sm px-5"
+                    >
+                      {saving ? "Saving…" : "Save Changes"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

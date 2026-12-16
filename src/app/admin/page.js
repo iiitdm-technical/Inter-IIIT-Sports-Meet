@@ -9,6 +9,7 @@ import useModalFocus from "@/components/useModalFocus";
 import { formatTravelDate, formatTravelMode } from "@/lib/registration/arrival";
 import { totalTravelling } from "@/lib/registration/contingent";
 import CheckInPanel from "@/components/admin/CheckInPanel";
+import EditMembersPanel from "@/components/admin/EditMembersPanel";
 
 const formatMB = (bytes) => {
   const mb = bytes / 1024 / 1024;
@@ -209,7 +210,7 @@ export default function AdminDashboardPage() {
         }
 
         const requestedTab = new URLSearchParams(window.location.search).get("tab");
-        if (requestedTab === "checkin") {
+        if (requestedTab === "checkin" || requestedTab === "edit-members") {
           setActiveTab(requestedTab);
         }
 
@@ -534,7 +535,7 @@ export default function AdminDashboardPage() {
         {/* Tab Nav */}
         {!isCheckInOnly && (
         <div role="tablist" aria-label="Dashboard sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["checkin", "Check-in"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
+          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["edit-members", "Edit Members"], ["checkin", "Check-in"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
             <button
               key={tab}
               type="button"
@@ -897,6 +898,16 @@ export default function AdminDashboardPage() {
             </div>
           )}
         </div>
+        )}
+
+        {/* Edit Members Tab (Admin only) */}
+        {!isCheckInOnly && activeTab === "edit-members" && (
+          <EditMembersPanel
+            institutes={registrationsOverview}
+            onMemberUpdated={() => {
+              refreshStats().catch(() => {});
+            }}
+          />
         )}
 
         {/* Student Check-in Tab */}
