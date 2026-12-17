@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { eventInfo } from '@/data/info';
 import { iiits } from '@/data/iiits';
 import { sports } from '@/data/sports';
-import LiveScoresButton from '@/components/live/LiveScoresButton';
+import { LIVE_SCORE_URL } from '@/components/live/LiveScoresButton';
 
 const eventStructuredData = {
   '@context': 'https://schema.org',
@@ -213,7 +213,15 @@ export default function Home() {
             </div>
 
             <div className="animate-fadeUp animation-delay-300 flex flex-wrap gap-3">
-              <LiveScoresButton className="btn btn-primary group px-6" />
+              <a
+                href={LIVE_SCORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary group px-6"
+              >
+                Live Scores/Match Schedules
+                <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
+              </a>
             </div>
           </div>
         </div>
