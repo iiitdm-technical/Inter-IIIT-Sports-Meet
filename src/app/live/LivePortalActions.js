@@ -1,24 +1,10 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { Download, ExternalLink, Smartphone } from 'lucide-react';
-
-const LIVE_SCORE_URL = 'https://livescoreinteriiit.iiitdm.ac.in/';
-const APK_URL = '/assets/live-score-app.apk';
-
-const subscribe = () => () => {};
-const getServerSnapshot = () => false;
-
-function getAndroidSnapshot() {
-  if (typeof navigator === 'undefined') return false;
-  if (navigator.userAgentData?.platform) {
-    return navigator.userAgentData.platform.toLowerCase() === 'android';
-  }
-  return /android/i.test(navigator.userAgent || '');
-}
+import { APK_URL, LIVE_SCORE_URL, useIsAndroid } from '@/components/live/LiveScoresButton';
 
 export default function LivePortalActions() {
-  const isAndroid = useSyncExternalStore(subscribe, getAndroidSnapshot, getServerSnapshot);
+  const isAndroid = useIsAndroid();
 
   return (
     <div className="mt-8 border-t border-line pt-6">
