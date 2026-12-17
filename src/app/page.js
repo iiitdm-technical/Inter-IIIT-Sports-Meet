@@ -212,15 +212,13 @@ export default function Home() {
             </div>
 
             <div className="animate-fadeUp animation-delay-300 flex flex-wrap gap-3">
-              <a
-                href="https://livescoreinteriiit.iiitdm.ac.in/"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/live"
                 className="btn btn-primary group px-6"
               >
                 Live Scores/Match Schedules
                 <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
