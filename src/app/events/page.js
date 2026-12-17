@@ -133,18 +133,29 @@ export default function Events() {
                   Read the full rulebook
                 </h2>
                 <p className="mt-4 text-[0.9375rem] leading-relaxed text-white/80">
-                  Competition rules, eligibility, event regulations and participation limits for every sport.
+                  Competition rules, eligibility, event regulations and participation limits for every sport. The match rules sheet (as on 16 December 2026) gives the match format for every game, the general instructions on reporting and walkovers, and how league fixtures and knockout pairings work.
                 </p>
               </div>
-              <Link
-                href="/assets/docs/rulebook.pdf"
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-accent shrink-0 px-7"
-              >
-                View rule book (PDF)
-                <span aria-hidden="true">&rarr;</span>
-              </Link>
+              <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                <Link
+                  href="/assets/docs/rulebook.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-accent px-7"
+                >
+                  View rule book (PDF)
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+                <Link
+                  href="/assets/docs/rules-formats-instructions.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn border border-white/40 bg-transparent px-7 text-white hover:bg-white/10"
+                >
+                  Match rules &amp; formats (PDF)
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </div>
             </div>
           </section>
         </div>
