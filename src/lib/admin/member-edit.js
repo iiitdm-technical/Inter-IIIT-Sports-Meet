@@ -512,3 +512,150 @@ export function validateMemberEdit({
     normalizedEvents,
   };
 }
+
+/**
+ * Full server-side validator for adding a brand-new member to an IIIT's locked
+ * roster. Enforces the 150-student / 100-men / 50-women contingent caps, unique
+ * roll number, gender validity, >= 1 event, and every sport/event/team limit.
+ */
+export function validateNewMember({
+  students,
+  participations,
+  name,
+  rollNumber,
+  gender,
+  events,
+}) {
+  const errors = [];
+  const warnings = [];
+
+  const normalizedName = normalizeName(name);
+  const normalizedRollNumber = normalizeRoll(rollNumber);
+  const normalizedGender = String(gender || "").trim().toUpperCase();
+
+  if (!normalizedName) {
+    errors.push("Student name is required.");
+  } else if (normalizedName.length > 128) {
+    errors.push("Student name must be 128 characters or fewer.");
+  }
+
+  if (!normalizedRollNumber) {
+    errors.push("Roll number is required.");
+  } else if (normalizedRollNumber.length > 64) {
+    errors.push("Roll number must be 64 characters or fewer.");
+  }
+
+  if (normalizedGender !== "M" && normalizedGender !== "F") {
+    errors.push("Gender must be M or F.");
+  }
+
+  const duplicateRollStudent = students.find(
+    (s) => normalizeRoll(s.rollNumber) === normalizedRollNumber
+  );
+  if (duplicateRollStudent) {
+    errors.push(
+      `Roll number ${normalizedRollNumber} is already assigned to ${duplicateRollStudent.name} in this IIIT.`
+    );
+  }
+
+  if (!Array.isArray(events) || events.length === 0) {
+    errors.push("A new member must be entered in at least one sport or event.");
+  }
+
+  if (errors.length > 0) {
+    return {
+      isValid: false,
+      errors,
+      warnings,
+      normalizedName,
+      normalizedRollNumber,
+      normalizedGender,
+      normalizedEvents: [],
+    };
+  }
+
+  const seenEvents = new Set();
+  const normalizedEvents = [];
+  for (const ev of events) {
+    const sportId = String(ev.sportId || "").trim().toLowerCase();
+    const eventId = String(ev.eventId || "").trim().toLowerCase();
+    const eventGender = String(ev.gender || ev.eventGender || "").trim();
+    const isReserve = Boolean(ev.isReserve);
+
+    const dupKey = `${sportId}|${eventId}`;
+    if (seenEvents.has(dupKey)) {
+      errors.push(`Duplicate entry for ${sportId} - ${eventId}.`);
+      continue;
+    }
+    seenEvents.add(dupKey);
+    normalizedEvents.push({ sportId, eventId, gender: eventGender, isReserve });
+  }
+
+  if (errors.length > 0) {
+    return {
+      isValid: false,
+      errors,
+      warnings,
+      normalizedName,
+      normalizedRollNumber,
+      normalizedGender,
+      normalizedEvents,
+    };
+  }
+
+  const studentRollById = new Map();
+  const nextRosterStudents = students.map((s) => {
+    const roll = normalizeRoll(s.rollNumber);
+    studentRollById.set(s.id, roll);
+    return {
+      rollNumber: roll,
+      name: normalizeName(s.name),
+      gender: s.gender,
+    };
+  });
+  nextRosterStudents.push({
+    rollNumber: normalizedRollNumber,
+    name: normalizedName,
+    gender: normalizedGender,
+  });
+
+  const nextRosterEntries = participations.map((p) => ({
+    sportId: String(p.sportId).toLowerCase(),
+    eventId: String(p.eventId).toLowerCase(),
+    gender: p.eventGender || p.gender,
+    rollNumber: studentRollById.get(p.studentId),
+    isReserve: Boolean(p.isReserve),
+  }));
+  for (const ev of normalizedEvents) {
+    nextRosterEntries.push({
+      sportId: ev.sportId,
+      eventId: ev.eventId,
+      gender: ev.gender,
+      rollNumber: normalizedRollNumber,
+      isReserve: ev.isReserve,
+    });
+  }
+
+  const ruleCheck = validateRegistrationRules({
+    students: nextRosterStudents,
+    entries: nextRosterEntries,
+  });
+
+  for (const msg of ruleCheck.errors) {
+    if (UNDERFILLED_RELAY_PATTERN.test(msg)) {
+      warnings.push(`${msg} Add another runner from this IIIT to complete the relay team.`);
+    } else {
+      errors.push(msg);
+    }
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+    warnings,
+    normalizedName,
+    normalizedRollNumber,
+    normalizedGender,
+    normalizedEvents,
+  };
+}

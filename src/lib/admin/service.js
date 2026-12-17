@@ -5,7 +5,7 @@ import { describeEarlierPayment, earlierPaymentFrom, listEarlierPayments } from 
 import { getSlotKey } from "../registration/client-utils.js";
 import { deleteProof, listProofs } from "../storage/index.js";
 import { getStorageSummary } from "../storage/usage.js";
-import { buildRosterOccupancy, validateMemberEdit } from "./member-edit.js";
+import { buildRosterOccupancy, validateMemberEdit, validateNewMember } from "./member-edit.js";
 
 function affectedRows(result) {
   return Number(result?.[0]?.affectedRows ?? result?.affectedRows ?? 0);
@@ -984,6 +984,170 @@ export async function updateStudentMember(studentId, { name, rollNumber, events 
         studentName: target.name,
         rollNumber: target.rollNumber,
         events: previousEvents,
+      },
+      warnings: validation.warnings,
+      occupancy,
+    };
+  });
+}
+
+/**
+ * Adds a brand-new student member to an IIIT's locked registration atomically,
+ * enforcing contingent headcount/gender caps, unique roll number, and all
+ * sport/team limits, and keeping registration headcount columns in sync.
+ */
+export async function createStudentMember(iiitCode, { name, rollNumber, gender, events }) {
+  const db = getDb();
+
+  return db.transaction(async (tx) => {
+    const [registration] = await tx
+      .select({
+        id: registrations.id,
+        iiitCode: registrations.iiitCode,
+        iiitName: registrations.iiitName,
+        status: registrations.status,
+      })
+      .from(registrations)
+      .where(and(eq(registrations.iiitCode, iiitCode), inArray(registrations.status, ["payment_pending", "submitted"])))
+      .limit(1)
+      .for("update");
+
+    if (!registration) {
+      const error = new Error("No locked registration found for this IIIT");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const [rosterStudents, rosterParticipations] = await Promise.all([
+      tx
+        .select({
+          id: students.id,
+          rollNumber: students.rollNumber,
+          name: students.name,
+          gender: students.gender,
+        })
+        .from(students)
+        .where(eq(students.registrationId, registration.id)),
+      tx
+        .select({
+          id: studentEventParticipations.id,
+          studentId: studentEventParticipations.studentId,
+          sportId: studentEventParticipations.sportId,
+          eventId: studentEventParticipations.eventId,
+          gender: studentEventParticipations.gender,
+          isReserve: studentEventParticipations.isReserve,
+        })
+        .from(studentEventParticipations)
+        .where(eq(studentEventParticipations.registrationId, registration.id)),
+    ]);
+
+    const validation = validateNewMember({
+      students: rosterStudents,
+      participations: rosterParticipations,
+      name,
+      rollNumber,
+      gender,
+      events,
+    });
+
+    if (!validation.isValid) {
+      const isDuplicateRoll = validation.errors.some((msg) => msg.includes("already assigned"));
+      const error = new Error(validation.errors[0] || "Invalid new member details");
+      error.statusCode = isDuplicateRoll ? 409 : 400;
+      error.details = validation.errors;
+      throw error;
+    }
+
+    const now = new Date();
+    const { normalizedName, normalizedRollNumber, normalizedGender, normalizedEvents } = validation;
+
+    const [insertResult] = await tx.insert(students).values({
+      registrationId: registration.id,
+      iiitCode: registration.iiitCode,
+      rollNumber: normalizedRollNumber,
+      name: normalizedName,
+      gender: normalizedGender,
+      checkedIn: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const newStudentId = Number(insertResult?.insertId);
+    if (!Number.isSafeInteger(newStudentId) || newStudentId < 1) {
+      throw new Error("MySQL did not return a valid student id");
+    }
+
+    await tx.insert(studentEventParticipations).values(
+      normalizedEvents.map((ev) => ({
+        registrationId: registration.id,
+        studentId: newStudentId,
+        sportId: ev.sportId,
+        eventId: ev.eventId,
+        gender: ev.gender,
+        isReserve: ev.isReserve,
+      }))
+    );
+
+    const updatedRosterStudents = [
+      ...rosterStudents,
+      {
+        id: newStudentId,
+        rollNumber: normalizedRollNumber,
+        name: normalizedName,
+        gender: normalizedGender,
+      },
+    ];
+    const totalStudentsCount = updatedRosterStudents.length;
+    const boysCount = updatedRosterStudents.filter((s) => s.gender === "M").length;
+    const girlsCount = updatedRosterStudents.filter((s) => s.gender === "F").length;
+
+    await tx
+      .update(registrations)
+      .set({
+        totalStudentsCount,
+        boysCount,
+        girlsCount,
+        updatedAt: now,
+      })
+      .where(eq(registrations.id, registration.id));
+
+    const updatedParticipations = [
+      ...rosterParticipations,
+      ...normalizedEvents.map((ev) => ({
+        studentId: newStudentId,
+        sportId: ev.sportId,
+        eventId: ev.eventId,
+        gender: ev.gender,
+        isReserve: ev.isReserve,
+      })),
+    ];
+
+    const occupancy = buildRosterOccupancy(updatedRosterStudents, updatedParticipations);
+
+    return {
+      student: {
+        id: newStudentId,
+        registrationId: registration.id,
+        iiitCode: registration.iiitCode,
+        iiitName: registration.iiitName,
+        rollNumber: normalizedRollNumber,
+        studentName: normalizedName,
+        studentGender: normalizedGender,
+        checkedIn: false,
+        checkedInAt: null,
+        checkedInBy: null,
+        updatedAt: now,
+        events: normalizedEvents.map((ev) => ({
+          sportId: ev.sportId,
+          eventId: ev.eventId,
+          eventGender: ev.gender,
+          isReserve: ev.isReserve,
+        })),
+      },
+      registrationCounts: {
+        totalStudentsCount,
+        boysCount,
+        girlsCount,
       },
       warnings: validation.warnings,
       occupancy,

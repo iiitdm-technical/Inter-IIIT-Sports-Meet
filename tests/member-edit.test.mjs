@@ -6,6 +6,7 @@ import {
   evaluateSlotAvailability,
   getEditableSportsCatalog,
   validateMemberEdit,
+  validateNewMember,
 } from "../src/lib/admin/member-edit.js";
 
 function sampleRoster() {
@@ -189,4 +190,75 @@ test("catalog filters out incompatible gender sports (e.g. women cannot see men-
   assert.equal(ids.includes("football"), false);
   assert.equal(ids.includes("chess"), true);
   assert.equal(ids.includes("basketball"), true);
+});
+
+test("validateNewMember allows valid new student and normalizes identity", () => {
+  const { students, participations } = sampleRoster();
+  const result = validateNewMember({
+    students,
+    participations,
+    name: "  karthik   menon ",
+    rollNumber: " 2024 bcs 099 ",
+    gender: "m",
+    events: [{ sportId: "table_tennis", eventId: "team", eventGender: "M", isReserve: false }],
+  });
+  assert.equal(result.isValid, true);
+  assert.equal(result.normalizedName, "KARTHIK MENON");
+  assert.equal(result.normalizedRollNumber, "2024BCS099");
+  assert.equal(result.normalizedGender, "M");
+  assert.equal(result.normalizedEvents.length, 1);
+});
+
+test("validateNewMember rejects duplicate roll number and zero events", () => {
+  const { students, participations } = sampleRoster();
+  const dup = validateNewMember({
+    students,
+    participations,
+    name: "NEW PERSON",
+    rollNumber: "2023bcs001",
+    gender: "M",
+    events: [{ sportId: "cricket", eventId: "team", eventGender: "M", isReserve: false }],
+  });
+  assert.equal(dup.isValid, false);
+  assert.match(dup.errors[0], /already assigned to RAVI KUMAR/i);
+
+  const empty = validateNewMember({
+    students,
+    participations,
+    name: "NEW PERSON",
+    rollNumber: "2024BCS100",
+    gender: "M",
+    events: [],
+  });
+  assert.equal(empty.isValid, false);
+  assert.match(empty.errors[0], /at least one sport or event/i);
+});
+
+test("validateNewMember enforces female contingent cap (50 women) and team limits", () => {
+  const students = Array.from({ length: 50 }, (_, i) => ({
+    id: i + 1,
+    rollNumber: `F${String(i + 1).padStart(3, "0")}`,
+    name: `PLAYER ${i + 1}`,
+    gender: "F",
+  }));
+  const participations = students.map((s) => ({
+    studentId: s.id,
+    sportId: "athletics",
+    eventId: "100m",
+    gender: "F",
+    isReserve: false,
+  }));
+  // Keep valid 100m count by giving only first 2 students 100m
+  const validParticipations = participations.slice(0, 2);
+
+  const overCap = validateNewMember({
+    students,
+    participations: validParticipations,
+    name: "FIFTY FIRST",
+    rollNumber: "F051",
+    gender: "F",
+    events: [{ sportId: "basketball", eventId: "team", eventGender: "F", isReserve: false }],
+  });
+  assert.equal(overCap.isValid, false);
+  assert.match(overCap.errors[0], /Maximum women limit exceeded/i);
 });

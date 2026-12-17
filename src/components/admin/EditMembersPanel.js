@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, ShieldAlert } from "lucide-react";
+import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, UserPlus, ShieldAlert } from "lucide-react";
+import { GLOBAL_RULES } from "@/lib/sports/config";
 import { getSportName, getEventName, getCategoryLabel } from "@/lib/registration/labels";
 import { normalizeName, normalizeRoll } from "@/lib/registration/identity";
 import {
@@ -41,9 +42,11 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
   const [genderFilter, setGenderFilter] = useState("ALL");
 
   // Selected member & draft state
+  const [isCreating, setIsCreating] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [draftName, setDraftName] = useState("");
   const [draftRoll, setDraftRoll] = useState("");
+  const [draftGender, setDraftGender] = useState("M");
   const [draftEvents, setDraftEvents] = useState([]);
 
   // Add-sport picker state
@@ -85,15 +88,18 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
         preserveSelectedId != null
           ? nextMembers.find((m) => m.id === preserveSelectedId)
           : nextMembers[0];
+      setIsCreating(false);
       if (keepMember) {
         setSelectedId(keepMember.id);
         setDraftName(keepMember.studentName);
         setDraftRoll(keepMember.rollNumber);
+        setDraftGender(keepMember.studentGender);
         setDraftEvents(keepMember.events || []);
       } else {
         setSelectedId(null);
         setDraftName("");
         setDraftRoll("");
+        setDraftGender("M");
         setDraftEvents([]);
       }
     } catch (err) {
@@ -117,14 +123,87 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
   };
 
   const selectedMember = useMemo(
-    () => members.find((m) => m.id === selectedId) || null,
-    [members, selectedId]
+    () => (isCreating ? null : members.find((m) => m.id === selectedId) || null),
+    [isCreating, members, selectedId]
   );
 
+  const contingentCounts = useMemo(() => {
+    const total = members.length;
+    const men = members.filter((m) => m.studentGender === "M").length;
+    const women = members.filter((m) => m.studentGender === "F").length;
+    return {
+      total,
+      men,
+      women,
+      totalFull: total >= GLOBAL_RULES.MAX_UNIQUE_STUDENTS_PER_IIIT,
+      menFull: men >= GLOBAL_RULES.MAX_MALE_STUDENTS_PER_IIIT,
+      womenFull: women >= GLOBAL_RULES.MAX_FEMALE_STUDENTS_PER_IIIT,
+    };
+  }, [members]);
+
+  const activeGender = isCreating ? draftGender : selectedMember?.studentGender || null;
+
+  const startCreateMember = () => {
+    if (!selectedIiit || contingentCounts.totalFull) return;
+    const defaultGender = contingentCounts.menFull && !contingentCounts.womenFull ? "F" : "M";
+    setIsCreating(true);
+    setDraftName("");
+    setDraftRoll("");
+    setDraftGender(defaultGender);
+    setDraftEvents([]);
+    setPickerSportId("");
+    setPickerOptionKey("");
+    setPickerRole("main");
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    setSaveWarnings([]);
+  };
+
+  const cancelCreateMember = () => {
+    setIsCreating(false);
+    const fallback = members.find((m) => m.id === selectedId) || members[0] || null;
+    if (fallback) {
+      setSelectedId(fallback.id);
+      setDraftName(fallback.studentName);
+      setDraftRoll(fallback.rollNumber);
+      setDraftGender(fallback.studentGender);
+      setDraftEvents(fallback.events || []);
+    } else {
+      setDraftName("");
+      setDraftRoll("");
+      setDraftGender("M");
+      setDraftEvents([]);
+    }
+    setPickerSportId("");
+    setPickerOptionKey("");
+    setPickerRole("main");
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess("");
+    setSaveWarnings([]);
+  };
+
+  const handleDraftGenderChange = (nextGender) => {
+    if (!isCreating || nextGender === draftGender) return;
+    setDraftGender(nextGender);
+    // Drop any gender-specific events that don't match the new gender (keep mixed events)
+    setDraftEvents((prev) =>
+      prev.filter((ev) => ev.eventGender === "mixed" || ev.eventGender === nextGender)
+    );
+    setPickerSportId("");
+    setPickerOptionKey("");
+    setPickerRole("main");
+    setSaveError("");
+    setSaveDetails([]);
+  };
+
   const selectMember = (member) => {
+    setIsCreating(false);
     setSelectedId(member.id);
     setDraftName(member.studentName);
     setDraftRoll(member.rollNumber);
+    setDraftGender(member.studentGender);
     setDraftEvents(member.events || []);
     setPickerSportId("");
     setPickerOptionKey("");
@@ -149,12 +228,12 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
     });
   }, [members, searchQuery, genderFilter]);
 
-  // Live occupancy of all OTHER students in this IIIT (excluding selectedMember)
+  // Live occupancy of all OTHER students in this IIIT (all students when creating)
   const otherOccupancy = useMemo(() => {
-    if (!selectedMember) return {};
+    if (!isCreating && !selectedMember) return {};
     const flatParticipations = [];
     for (const m of members) {
-      if (m.id === selectedMember.id) continue;
+      if (!isCreating && selectedMember && m.id === selectedMember.id) continue;
       for (const ev of m.events || []) {
         flatParticipations.push({
           studentId: m.id,
@@ -169,15 +248,15 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
       members.map((m) => ({ id: m.id, gender: m.studentGender })),
       flatParticipations
     );
-  }, [members, selectedMember]);
+  }, [isCreating, members, selectedMember]);
 
-  // Quotas and editable sports catalog for the selected member's current draft
+  // Quotas and editable sports catalog for the active member's current draft
   const quotas = useMemo(() => computeStudentQuotas(draftEvents), [draftEvents]);
 
   const sportsCatalog = useMemo(() => {
-    if (!selectedMember) return [];
-    return getEditableSportsCatalog(selectedMember.studentGender, draftEvents, otherOccupancy);
-  }, [selectedMember, draftEvents, otherOccupancy]);
+    if (!activeGender) return [];
+    return getEditableSportsCatalog(activeGender, draftEvents, otherOccupancy);
+  }, [activeGender, draftEvents, otherOccupancy]);
 
   const selectedCatalogSport = useMemo(
     () => sportsCatalog.find((s) => s.sportId === pickerSportId) || null,
@@ -223,13 +302,21 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
   const normalizedDraftRoll = normalizeRoll(draftRoll);
 
   const duplicateRollOwner = useMemo(() => {
-    if (!selectedMember || !normalizedDraftRoll) return null;
+    if ((!isCreating && !selectedMember) || !normalizedDraftRoll) return null;
     return (
       members.find(
-        (m) => m.id !== selectedMember.id && normalizeRoll(m.rollNumber) === normalizedDraftRoll
+        (m) =>
+          (isCreating || m.id !== selectedMember?.id) &&
+          normalizeRoll(m.rollNumber) === normalizedDraftRoll
       ) || null
     );
-  }, [members, selectedMember, normalizedDraftRoll]);
+  }, [isCreating, members, selectedMember, normalizedDraftRoll]);
+
+  const createGenderCapBlocked =
+    isCreating &&
+    (contingentCounts.totalFull ||
+      (draftGender === "M" && contingentCounts.menFull) ||
+      (draftGender === "F" && contingentCounts.womenFull));
 
   const hasChanges = useMemo(() => {
     if (!selectedMember) return false;
@@ -280,7 +367,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
   };
 
   const handleRemoveEvent = (index) => {
-    if (draftEvents.length <= 1) return;
+    if (!isCreating && draftEvents.length <= 1) return;
     setDraftEvents((prev) => prev.filter((_, idx) => idx !== index));
     setSaveError("");
     setSaveDetails([]);
@@ -288,6 +375,16 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
   };
 
   const handleReset = () => {
+    if (isCreating) {
+      setDraftName("");
+      setDraftRoll("");
+      setDraftEvents([]);
+      setSaveError("");
+      setSaveDetails([]);
+      setSaveSuccess("");
+      setSaveWarnings([]);
+      return;
+    }
     if (!selectedMember) return;
     setDraftName(selectedMember.studentName);
     setDraftRoll(selectedMember.rollNumber);
@@ -300,7 +397,83 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!selectedMember || !hasChanges || saving) return;
+    if (saving) return;
+
+    if (isCreating) {
+      if (
+        !selectedIiit ||
+        !normalizedDraftName ||
+        !normalizedDraftRoll ||
+        duplicateRollOwner ||
+        createGenderCapBlocked ||
+        draftEvents.length === 0
+      ) {
+        return;
+      }
+
+      setSaving(true);
+      setSaveError("");
+      setSaveDetails([]);
+      setSaveSuccess("");
+      setSaveWarnings([]);
+
+      try {
+        const res = await fetch("/api/admin/members", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            iiitCode: selectedIiit,
+            name: draftName,
+            rollNumber: draftRoll,
+            gender: draftGender,
+            events: draftEvents.map((ev) => ({
+              sportId: ev.sportId,
+              eventId: ev.eventId,
+              eventGender: ev.eventGender,
+              isReserve: Boolean(ev.isReserve),
+            })),
+          }),
+        });
+        const payload = await res.json().catch(() => null);
+        if (!res.ok || !payload?.data?.student) {
+          setSaveError(payload?.error || "Could not create member");
+          setSaveDetails(Array.isArray(payload?.details) ? payload.details : []);
+          return;
+        }
+
+        const created = payload.data.student;
+        setMembers((prev) =>
+          [...prev, created].sort(
+            (a, b) =>
+              a.studentName.localeCompare(b.studentName) ||
+              a.rollNumber.localeCompare(b.rollNumber)
+          )
+        );
+        if (payload.data.registrationCounts) {
+          setRegistrationInfo((prev) =>
+            prev
+              ? { ...prev, totalStudentsCount: payload.data.registrationCounts.totalStudentsCount }
+              : prev
+          );
+        }
+        setIsCreating(false);
+        setSelectedId(created.id);
+        setDraftName(created.studentName);
+        setDraftRoll(created.rollNumber);
+        setDraftGender(created.studentGender);
+        setDraftEvents(created.events || []);
+        setSaveSuccess(`Created new member ${created.studentName} (${created.rollNumber}).`);
+        setSaveWarnings(payload.data.warnings || []);
+        if (onMemberUpdated) onMemberUpdated();
+      } catch {
+        setSaveError("Network error while creating member. Please try again.");
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
+    if (!selectedMember || !hasChanges) return;
     if (!normalizedDraftName || !normalizedDraftRoll || duplicateRollOwner || draftEvents.length === 0) {
       return;
     }
@@ -367,15 +540,31 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
           </p>
         </div>
         {selectedIiit && (
-          <button
-            type="button"
-            onClick={() => loadInstituteRoster(selectedIiit, { preserveSelectedId: selectedId })}
-            disabled={rosterLoading}
-            className="btn btn-outline btn-sm"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${rosterLoading ? "animate-spin" : ""}`} aria-hidden="true" />
-            <span>Refresh Roster</span>
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={startCreateMember}
+              disabled={rosterLoading || contingentCounts.totalFull}
+              title={
+                contingentCounts.totalFull
+                  ? `Institute is at the ${GLOBAL_RULES.MAX_UNIQUE_STUDENTS_PER_IIIT}-student cap`
+                  : "Add a new member to this IIIT"
+              }
+              className="btn btn-primary btn-sm"
+            >
+              <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Member</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => loadInstituteRoster(selectedIiit, { preserveSelectedId: selectedId })}
+              disabled={rosterLoading}
+              className="btn btn-outline btn-sm"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${rosterLoading ? "animate-spin" : ""}`} aria-hidden="true" />
+              <span>Refresh Roster</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -472,7 +661,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                 </p>
               ) : (
                 filteredMembers.map((member) => {
-                  const active = member.id === selectedId;
+                  const active = !isCreating && member.id === selectedId;
                   return (
                     <button
                       key={member.id}
@@ -502,57 +691,85 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
             </div>
           </div>
 
-          {/* Right column: Full Details & Editor */}
-          {!selectedMember ? (
+          {/* Right column: Full Details & Editor (or Create New Member) */}
+          {!isCreating && !selectedMember ? (
             <div className="card p-10 text-center text-sm text-ink-muted">
-              Select a member from the list to view full details and edit.
+              Select a member from the list to view full details and edit, or click <strong>New Member</strong> above.
             </div>
           ) : (
             <form onSubmit={handleSave} className="card card-accent overflow-hidden">
               {/* Member Header & Full Details */}
               <div className="border-b border-line bg-ivory/60 px-5 py-5 sm:px-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`chip ${selectedMember.studentGender === "F" ? "chip-gold" : ""}`}>
-                        {selectedMember.studentGender === "M" ? "Men (M)" : "Women (F)"}
-                      </span>
-                      <span className="chip">
-                        {registrationInfo?.status === "submitted" ? "Submitted" : "Payment Pending"}
-                      </span>
-                      {selectedMember.checkedIn ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-brand-primary">
-                          Checked In
-                          {selectedMember.checkedInBy ? ` by ${selectedMember.checkedInBy}` : ""}
+                {isCreating ? (
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="chip">New Member</span>
+                        <span className="meta">
+                          Contingent: {contingentCounts.total}/{GLOBAL_RULES.MAX_UNIQUE_STUDENTS_PER_IIIT} total ·{" "}
+                          {contingentCounts.men}/{GLOBAL_RULES.MAX_MALE_STUDENTS_PER_IIIT} men ·{" "}
+                          {contingentCounts.women}/{GLOBAL_RULES.MAX_FEMALE_STUDENTS_PER_IIIT} women
                         </span>
-                      ) : (
-                        <span className="rounded-full bg-ivory-dark px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
-                          Not checked in
+                      </div>
+                      <h3 className="mt-2.5 font-display text-2xl font-bold uppercase text-ink sm:text-3xl">
+                        Add Member to {registrationInfo?.iiitName}
+                      </h3>
+                      <p className="mt-0.5 text-sm text-ink-soft">
+                        Enter the student&apos;s identity and assign at least one sport or event within rulebook limits.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={cancelCreateMember}
+                      className="btn btn-outline btn-sm"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`chip ${selectedMember.studentGender === "F" ? "chip-gold" : ""}`}>
+                          {selectedMember.studentGender === "M" ? "Men (M)" : "Women (F)"}
                         </span>
+                        <span className="chip">
+                          {registrationInfo?.status === "submitted" ? "Submitted" : "Payment Pending"}
+                        </span>
+                        {selectedMember.checkedIn ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-brand-primary">
+                            Checked In
+                            {selectedMember.checkedInBy ? ` by ${selectedMember.checkedInBy}` : ""}
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-ivory-dark px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+                            Not checked in
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2.5 font-display text-2xl font-bold uppercase text-ink sm:text-3xl">
+                        {selectedMember.studentName}
+                      </h3>
+                      <p className="mt-0.5 text-sm text-ink-soft">
+                        <span className="font-mono font-semibold text-ink">{selectedMember.rollNumber}</span>
+                        {" · "}
+                        {selectedMember.iiitName}
+                      </p>
+                      {selectedMember.checkedIn && selectedMember.checkedInAt && (
+                        <p className="mt-1 text-xs text-ink-muted">
+                          Checked in on{" "}
+                          {new Date(selectedMember.checkedInAt).toLocaleString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hour12: true,
+                          })}
+                        </p>
                       )}
                     </div>
-                    <h3 className="mt-2.5 font-display text-2xl font-bold uppercase text-ink sm:text-3xl">
-                      {selectedMember.studentName}
-                    </h3>
-                    <p className="mt-0.5 text-sm text-ink-soft">
-                      <span className="font-mono font-semibold text-ink">{selectedMember.rollNumber}</span>
-                      {" · "}
-                      {selectedMember.iiitName}
-                    </p>
-                    {selectedMember.checkedIn && selectedMember.checkedInAt && (
-                      <p className="mt-1 text-xs text-ink-muted">
-                        Checked in on{" "}
-                        {new Date(selectedMember.checkedInAt).toLocaleString("en-IN", {
-                          day: "2-digit",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hour12: true,
-                        })}
-                      </p>
-                    )}
                   </div>
-                </div>
+                )}
 
                 {/* Live Quota Summary */}
                 <dl className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -645,6 +862,41 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                       ) : null}
                     </div>
                   </div>
+
+                  {isCreating && (
+                    <div className="mt-4">
+                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-muted">
+                        Gender
+                      </span>
+                      <div className="inline-flex rounded-control border border-line bg-paper p-1 text-sm font-bold" role="group" aria-label="Select member gender">
+                        <button
+                          type="button"
+                          disabled={contingentCounts.menFull}
+                          onClick={() => handleDraftGenderChange("M")}
+                          className={`rounded-[6px] px-4 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                            draftGender === "M" ? "bg-brand-primary text-white" : "text-ink-soft hover:bg-ivory"
+                          }`}
+                        >
+                          Men (M) {contingentCounts.menFull ? "· Full" : ""}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={contingentCounts.womenFull}
+                          onClick={() => handleDraftGenderChange("F")}
+                          className={`rounded-[6px] px-4 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                            draftGender === "F" ? "bg-brand-accent text-white" : "text-ink-soft hover:bg-ivory"
+                          }`}
+                        >
+                          Women (F) {contingentCounts.womenFull ? "· Full" : ""}
+                        </button>
+                      </div>
+                      {createGenderCapBlocked && (
+                        <p className="mt-1.5 text-xs font-semibold text-red-700">
+                          Institute headcount limit reached for this gender.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Current Sports & Events */}
@@ -653,9 +905,16 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                     <h4 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
                       Sports &amp; Events ({draftEvents.length})
                     </h4>
-                    <span className="meta">Gender is locked ({selectedMember.studentGender})</span>
+                    <span className="meta">
+                      {isCreating ? `Showing options for ${activeGender === "M" ? "Men" : "Women"}` : `Gender is locked (${activeGender})`}
+                    </span>
                   </div>
 
+                  {draftEvents.length === 0 ? (
+                    <p className="mt-3 rounded-control border border-dashed border-line bg-ivory/40 px-4 py-4 text-sm text-ink-muted">
+                      No sports added yet. Use the picker below to add at least one sport or event.
+                    </p>
+                  ) : (
                   <ul className="mt-3 space-y-2">
                     {draftEvents.map((ev, idx) => {
                       const occKey = makeOccupancyKey(ev.sportId, ev.eventGender, ev.eventId);
@@ -697,9 +956,9 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
 
                           <button
                             type="button"
-                            disabled={draftEvents.length <= 1}
+                            disabled={!isCreating && draftEvents.length <= 1}
                             onClick={() => handleRemoveEvent(idx)}
-                            title={draftEvents.length <= 1 ? "Member must remain in at least one event" : "Remove event"}
+                            title={!isCreating && draftEvents.length <= 1 ? "Member must remain in at least one event" : "Remove event"}
                             className="inline-flex items-center gap-1 rounded-control border border-red-200 bg-paper px-2.5 py-1.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -709,7 +968,8 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                       );
                     })}
                   </ul>
-                  {draftEvents.length <= 1 && (
+                  )}
+                  {!isCreating && draftEvents.length <= 1 && (
                     <p className="mt-2 text-xs text-ink-muted">
                       Every registered member must remain in at least 1 sport or event. Add a new sport first if you want to swap this one out.
                     </p>
@@ -893,7 +1153,12 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                 {/* Action Footer */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
                   <div className="text-xs text-ink-muted">
-                    {hasChanges ? (
+                    {isCreating ? (
+                      <span className="font-semibold text-ink">
+                        New {draftGender === "M" ? "male" : "female"} member · {draftEvents.length}{" "}
+                        {draftEvents.length === 1 ? "event" : "events"} selected
+                      </span>
+                    ) : hasChanges ? (
                       <span className="font-semibold text-ink">
                         Pending changes: {changeSummary.join(" · ")}
                       </span>
@@ -904,25 +1169,31 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={handleReset}
-                      disabled={!hasChanges || saving}
+                      onClick={isCreating ? cancelCreateMember : handleReset}
+                      disabled={saving || (!isCreating && !hasChanges)}
                       className="btn btn-outline btn-sm"
                     >
-                      Reset
+                      {isCreating ? "Cancel" : "Reset"}
                     </button>
                     <button
                       type="submit"
                       disabled={
-                        !hasChanges ||
                         saving ||
                         !normalizedDraftName ||
                         !normalizedDraftRoll ||
                         Boolean(duplicateRollOwner) ||
-                        draftEvents.length === 0
+                        draftEvents.length === 0 ||
+                        (isCreating ? createGenderCapBlocked : !hasChanges)
                       }
                       className="btn btn-primary btn-sm px-5"
                     >
-                      {saving ? "Saving…" : "Save Changes"}
+                      {saving
+                        ? isCreating
+                          ? "Creating…"
+                          : "Saving…"
+                        : isCreating
+                          ? "Create Member"
+                          : "Save Changes"}
                     </button>
                   </div>
                 </div>

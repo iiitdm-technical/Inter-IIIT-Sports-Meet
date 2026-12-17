@@ -906,6 +906,11 @@ export default function AdminDashboardPage() {
             institutes={registrationsOverview}
             onMemberUpdated={() => {
               refreshStats().catch(() => {});
+              fetch("/api/admin/registrations")
+                .then(async (res) => {
+                  if (res.ok) setRegistrationsOverview((await res.json()).data || []);
+                })
+                .catch(() => {});
             }}
           />
         )}
