@@ -33,24 +33,24 @@ export default function LivePortalActions() {
       </a>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <a
-          href={LIVE_SCORE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary group px-6"
-        >
-          <span>Visit Live Scores Website</span>
-          <ExternalLink className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-        </a>
-
-        {isAndroid && (
+        {isAndroid ? (
           <a
             href={APK_URL}
             download="live-score-app.apk"
-            className="btn btn-outline px-6"
+            className="btn btn-primary px-6"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Download Android App (APK)</span>
+          </a>
+        ) : (
+          <a
+            href={LIVE_SCORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary group px-6"
+          >
+            <span>Visit Live Scores Website</span>
+            <ExternalLink className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           </a>
         )}
       </div>
@@ -59,12 +59,16 @@ export default function LivePortalActions() {
         <p className="meta mt-4 flex items-start gap-2">
           <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
           <span>
-            Android detected — download the companion APK (~113 MB) to follow live scores and schedules directly on your phone. Allow installs from your browser if prompted.
+            Android detected. Download the app (~113 MB) to follow live scores and schedules on your phone, and allow installs from your browser if prompted. Can&apos;t install it?{" "}
+            <a href={LIVE_SCORE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-primary underline underline-offset-2">
+              Use the website instead
+            </a>
+            .
           </span>
         </p>
       ) : (
         <p className="meta mt-4">
-          Works in any desktop or mobile browser. Open this page on an Android device to download the companion Android APK.
+          Works in any desktop or mobile browser. On an Android phone, this page offers the Android app instead.
         </p>
       )}
     </div>
