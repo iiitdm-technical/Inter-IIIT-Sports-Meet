@@ -49,7 +49,7 @@ const sponsors = [
   { name: 'Indian Overseas Bank', branch: 'Mambakkam', src: '/assets/sponsors/indian-overseas-bank.webp' },
   { name: 'Bank of Baroda', branch: 'Tambaram', src: '/assets/sponsors/bank-of-baroda.webp' },
   { name: 'Punjab National Bank', branch: 'Rathinamangalam', src: '/assets/sponsors/punjab-national-bank.webp' },
-  { name: 'ALR Labs', src: '/assets/sponsors/alr-labs.webp' },
+  // { name: 'ALR Labs', src: '/assets/sponsors/alr-labs.webp' },
   { name: 'Microsun Bioplants', src: '/assets/sponsors/microsun-bioplants.webp' },
   { name: 'Biolivz Research Center', src: '/assets/sponsors/biolivz-research-center.webp' },
 ];
