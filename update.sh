@@ -4,7 +4,7 @@ umask 077
 
 usage() {
   cat <<'HELP'
-Usage: ./update.sh [--migrate]
+Usage: ./update.sh [--migrate] [--fast]
 
 Fast-forward origin/main, build and verify an isolated release, then replace
 the PM2 `sports` process. Runtime secrets come only from shared/.env under
@@ -12,6 +12,14 @@ UPDATE_DEPLOY_ROOT (default: $HOME/.local/share/inter-iiit).
 
 Migrations are never run by default. --migrate explicitly runs
 `npm run db:migrate`; database DDL changes are not rolled back with code.
+--fast skips the server-side lint and test steps (use only for changes that
+were already linted, tested and built locally); the build, env check and all
+health checks still run.
+
+Speed: the npm download cache is kept between deploys (cleared if it grows
+past 450 MB) and the Next.js build cache is carried from one release to the
+next via shared/next-build-cache (dropped if it grows past 250 MB).
+
 Set UPDATE_PUBLIC_URL= to skip the public health check, or override the
 default candidate port 18010 with UPDATE_CANDIDATE_PORT.
 
@@ -38,10 +46,12 @@ run_step() {
 }
 
 do_migrate=0
+fast=0
 for arg in "$@"; do
   case "$arg" in
     --help|-h) usage; exit 0 ;;
     --migrate) do_migrate=1 ;;
+    --fast) fast=1 ;;
     *) die "unknown option: $arg (use --help)" ;;
   esac
 done
@@ -104,10 +114,23 @@ if [[ -f "$shared_apk" && -r "$shared_apk" ]]; then
 fi
 [[ -f "$release/ecosystem.config.cjs" && -f "$release/package.json" ]] || die "release is missing its package or PM2 configuration"
 
-run_step npm --prefix "$release" ci --include=dev
-run_step npm --prefix "$release" run lint
-run_step npm --prefix "$release" test
+build_started=$(date +%s)
+run_step npm --prefix "$release" ci --include=dev --prefer-offline --no-audit --no-fund
+if (( fast )); then
+  printf '\n==> --fast: skipping server-side lint and tests\n' | tee -a "$release/deploy.log"
+else
+  run_step npm --prefix "$release" run lint
+  run_step npm --prefix "$release" test
+fi
+# Reuse the previous Next.js build cache so unchanged pages are not rebuilt.
+next_cache_store="$deploy_root/shared/next-build-cache"
+if [[ -d "$next_cache_store" && ! -L "$next_cache_store" ]]; then
+  mkdir -p -- "$release/.next"
+  cp -a -- "$next_cache_store" "$release/.next/cache" 2>/dev/null \
+    || { rm -rf -- "$release/.next/cache"; printf 'WARNING: could not restore the Next.js build cache.\n' >&2; }
+fi
 run_step npm --prefix "$release" run build -- --webpack
+printf '\nInstall + build took %ss\n' "$(( $(date +%s) - build_started ))" | tee -a "$release/deploy.log"
 if (( do_migrate )); then
   printf '\nWARNING: --migrate may apply database DDL that this code rollback cannot undo.\n' | tee -a "$release/deploy.log" >&2
   run_step npm --prefix "$release" run db:migrate
@@ -117,6 +140,18 @@ run_step npm --prefix "$release" run env:check
 # Keep the release small: build tools, caches and non-runtime folders are
 # not needed to serve the site (or to roll back to it later).
 run_step npm --prefix "$release" prune --omit=dev
+# Save the fresh build cache for the next deploy (skip it if it is large).
+if [[ -d "$release/.next/cache" ]]; then
+  cache_mb=$(du -sm -- "$release/.next/cache" 2>/dev/null | cut -f1)
+  rm -rf -- "$next_cache_store.new"
+  if [[ "${cache_mb:-0}" =~ ^[0-9]+$ ]] && (( cache_mb <= 250 )) \
+    && mv -- "$release/.next/cache" "$next_cache_store.new"; then
+    rm -rf -- "$next_cache_store" && mv -- "$next_cache_store.new" "$next_cache_store" \
+      || rm -rf -- "$next_cache_store.new"
+  else
+    rm -rf -- "$next_cache_store"
+  fi
+fi
 rm -rf -- "$release/.next/cache" "$release/reference" "$release/tests"
 
 candidate_port=${UPDATE_CANDIDATE_PORT:-18010}
@@ -291,5 +326,11 @@ for entry in "$deploy_root"/releases/*; do
   rm -rf -- "$resolved" && removed=$((removed + 1))
 done
 printf 'Removed %d older release(s); kept the active and previous releases.\n' "$removed"
-npm cache clean --force >/dev/null 2>&1 || printf 'WARNING: could not clear the npm cache.\n' >&2
+# Keep the npm download cache for faster installs unless it grows large.
+npm_cache_dir=$(npm config get cache 2>/dev/null || true)
+npm_cache_mb=0
+[[ -n "$npm_cache_dir" && -d "$npm_cache_dir" ]] && npm_cache_mb=$(du -sm -- "$npm_cache_dir" 2>/dev/null | cut -f1)
+if [[ ! "${npm_cache_mb:-0}" =~ ^[0-9]+$ ]] || (( npm_cache_mb > 450 )); then
+  npm cache clean --force >/dev/null 2>&1 || printf 'WARNING: could not clear the npm cache.\n' >&2
+fi
 run_step npm --prefix "$release" run storage:check || printf 'WARNING: storage check failed; run npm run storage:check manually.\n' >&2

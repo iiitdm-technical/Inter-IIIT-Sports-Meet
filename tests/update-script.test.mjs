@@ -373,9 +373,10 @@ test("successful deploy slims the release and keeps only the active and previous
 
     const npmCalls = await readFile(fixture.npmLog, "utf8");
     assert.match(npmCalls, /prune --omit=dev/);
-    assert.match(npmCalls, /cache clean --force/);
+    // The npm download cache is kept for faster installs (only cleared when large).
+    assert.match(npmCalls, /config get cache/);
     assert.match(npmCalls, /run storage:check/);
-    const order = ["run env:check", "prune --omit=dev", "cache clean --force", "run storage:check"].map((call) => npmCalls.indexOf(call));
+    const order = ["run env:check", "prune --omit=dev", "config get cache", "run storage:check"].map((call) => npmCalls.indexOf(call));
     assert.deepEqual([...order].sort((a, b) => a - b), order, "prune before the candidate starts; cleanup and report after success");
   } finally {
     await cleanup(fixture);
@@ -390,7 +391,27 @@ test("a failed deployment removes no releases", async () => {
     const result = deploy(fixture, [], { FAIL_NPM_STEP: "build" });
     assert.notEqual(result.status, 0);
     assert.equal((await stat(older)).isDirectory(), true);
-    assert.doesNotMatch(await readFile(fixture.npmLog, "utf8"), /cache clean|storage:check|prune/);
+    assert.doesNotMatch(await readFile(fixture.npmLog, "utf8"), /cache clean|config get cache|storage:check|prune/);
+  } finally {
+    await cleanup(fixture);
+  }
+});
+
+test("--fast skips only server-side lint and tests; build and health checks still run", async () => {
+  const fixture = await createFixture();
+  try {
+    const result = deploy(fixture, ["--fast"]);
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stdout, /--fast: skipping server-side lint and tests/);
+    assert.match(result.stdout, /PASS candidate/);
+    assert.match(result.stdout, /PASS local port 8010/);
+    const npmCalls = await readFile(fixture.npmLog, "utf8");
+    assert.match(npmCalls, /ci --include=dev --prefer-offline/);
+    assert.doesNotMatch(npmCalls, /run lint/);
+    assert.doesNotMatch(npmCalls, /^--prefix \S+ test$/m);
+    assert.match(npmCalls, /run build -- --webpack/);
+    assert.match(npmCalls, /run env:check/);
+    assert.doesNotMatch(npmCalls, /db:migrate/);
   } finally {
     await cleanup(fixture);
   }
