@@ -697,9 +697,99 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
               Select a member from the list to view full details and edit, or click <strong>New Member</strong> above.
             </div>
           ) : (
-            <form onSubmit={handleSave} className="card card-accent overflow-hidden">
+            <form onSubmit={handleSave} className="card card-accent overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+              <div className="sticky top-0 z-20 space-y-3 border-b border-line bg-paper/95 px-5 py-3 backdrop-blur sm:px-6">
+                  {/* Action bar: pinned to the top of the editor so Save is always in reach */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs text-ink-muted">
+                      {isCreating ? (
+                        <span className="font-semibold text-ink">
+                          New {draftGender === "M" ? "male" : "female"} member · {draftEvents.length}{" "}
+                          {draftEvents.length === 1 ? "event" : "events"} selected
+                        </span>
+                      ) : hasChanges ? (
+                        <span className="font-semibold text-ink">
+                          Pending changes: {changeSummary.join(" · ")}
+                        </span>
+                      ) : (
+                        <span>No unsaved changes.</span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={isCreating ? cancelCreateMember : handleReset}
+                        disabled={saving || (!isCreating && !hasChanges)}
+                        className="btn btn-outline btn-sm"
+                      >
+                        {isCreating ? "Cancel" : "Reset"}
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={
+                          saving ||
+                          !normalizedDraftName ||
+                          !normalizedDraftRoll ||
+                          Boolean(duplicateRollOwner) ||
+                          draftEvents.length === 0 ||
+                          (isCreating ? createGenderCapBlocked : !hasChanges)
+                        }
+                        className="btn btn-primary btn-sm px-5"
+                      >
+                        {saving
+                          ? isCreating
+                            ? "Creating…"
+                            : "Saving…"
+                          : isCreating
+                            ? "Create Member"
+                            : "Save Changes"}
+                      </button>
+                    </div>
+                  </div>
+                  {/* Status Banners */}
+                  {saveError && (
+                    <div role="alert" className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                      <div className="flex items-start gap-2 font-bold">
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{saveError}</span>
+                      </div>
+                      {saveDetails.length > 1 && (
+                        <ul className="mt-2 list-disc space-y-1 pl-6 text-xs">
+                          {saveDetails.slice(1).map((detail, i) => (
+                            <li key={i}>{detail}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {saveSuccess && (
+                    <div role="status" className="rounded-control border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-brand-primary">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{saveSuccess}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {saveWarnings.length > 0 && (
+                    <div role="status" className="rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                      <div className="flex items-start gap-2 font-bold">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Relay reminder:</span>
+                      </div>
+                      <ul className="mt-1 list-disc space-y-1 pl-6">
+                        {saveWarnings.map((w, i) => (
+                          <li key={i}>{w}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+              </div>
+
               {/* Member Header & Full Details */}
-              <div className="border-b border-line bg-ivory/60 px-5 py-5 sm:px-6">
+              <div className="border-b border-line bg-ivory/60 px-5 py-3 sm:px-6">
                 {isCreating ? (
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -711,7 +801,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                           {contingentCounts.women}/{GLOBAL_RULES.MAX_FEMALE_STUDENTS_PER_IIIT} women
                         </span>
                       </div>
-                      <h3 className="mt-2.5 font-display text-2xl font-bold uppercase text-ink sm:text-3xl">
+                      <h3 className="mt-1.5 font-display text-xl font-bold uppercase text-ink sm:text-2xl">
                         Add Member to {registrationInfo?.iiitName}
                       </h3>
                       <p className="mt-0.5 text-sm text-ink-soft">
@@ -747,7 +837,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-2.5 font-display text-2xl font-bold uppercase text-ink sm:text-3xl">
+                      <h3 className="mt-1.5 font-display text-xl font-bold uppercase text-ink sm:text-2xl">
                         {selectedMember.studentName}
                       </h3>
                       <p className="mt-0.5 text-sm text-ink-soft">
@@ -772,7 +862,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                 )}
 
                 {/* Live Quota Summary */}
-                <dl className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <div className="rounded-control border border-line bg-paper px-3 py-2">
                     <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Normal Sports</dt>
                     <dd className="mt-0.5 text-sm font-bold text-ink">
@@ -801,7 +891,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                 </dl>
               </div>
 
-              <div className="space-y-6 p-5 sm:p-6">
+              <div className="space-y-5 p-5 sm:p-6">
                 {/* Identity Fields */}
                 <div>
                   <h4 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
@@ -1110,93 +1200,6 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
                   </div>
                 </div>
 
-                {/* Status Banners */}
-                {saveError && (
-                  <div role="alert" className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                    <div className="flex items-start gap-2 font-bold">
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{saveError}</span>
-                    </div>
-                    {saveDetails.length > 1 && (
-                      <ul className="mt-2 list-disc space-y-1 pl-6 text-xs">
-                        {saveDetails.slice(1).map((detail, i) => (
-                          <li key={i}>{detail}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-
-                {saveSuccess && (
-                  <div role="status" className="rounded-control border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-brand-primary">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{saveSuccess}</span>
-                    </div>
-                  </div>
-                )}
-
-                {saveWarnings.length > 0 && (
-                  <div role="status" className="rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-                    <div className="flex items-start gap-2 font-bold">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Relay reminder:</span>
-                    </div>
-                    <ul className="mt-1 list-disc space-y-1 pl-6">
-                      {saveWarnings.map((w, i) => (
-                        <li key={i}>{w}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Action Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-                  <div className="text-xs text-ink-muted">
-                    {isCreating ? (
-                      <span className="font-semibold text-ink">
-                        New {draftGender === "M" ? "male" : "female"} member · {draftEvents.length}{" "}
-                        {draftEvents.length === 1 ? "event" : "events"} selected
-                      </span>
-                    ) : hasChanges ? (
-                      <span className="font-semibold text-ink">
-                        Pending changes: {changeSummary.join(" · ")}
-                      </span>
-                    ) : (
-                      <span>No unsaved changes.</span>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={isCreating ? cancelCreateMember : handleReset}
-                      disabled={saving || (!isCreating && !hasChanges)}
-                      className="btn btn-outline btn-sm"
-                    >
-                      {isCreating ? "Cancel" : "Reset"}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={
-                        saving ||
-                        !normalizedDraftName ||
-                        !normalizedDraftRoll ||
-                        Boolean(duplicateRollOwner) ||
-                        draftEvents.length === 0 ||
-                        (isCreating ? createGenderCapBlocked : !hasChanges)
-                      }
-                      className="btn btn-primary btn-sm px-5"
-                    >
-                      {saving
-                        ? isCreating
-                          ? "Creating…"
-                          : "Saving…"
-                        : isCreating
-                          ? "Create Member"
-                          : "Save Changes"}
-                    </button>
-                  </div>
-                </div>
               </div>
             </form>
           )}
