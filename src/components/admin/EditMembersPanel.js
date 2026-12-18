@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, UserPlus, ShieldAlert } from "lucide-react";
+import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, UserPlus, ShieldAlert, UserCheck } from "lucide-react";
 import { GLOBAL_RULES } from "@/lib/sports/config";
 import { getSportName, getEventName, getCategoryLabel } from "@/lib/registration/labels";
 import { normalizeName, normalizeRoll } from "@/lib/registration/identity";
@@ -583,6 +583,41 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     }
   };
 
+  // Check the open member in from here (instant on screen, confirmed by the
+  // server in the background; put back with an error if it fails).
+  const [checkingInIds, setCheckingInIds] = useState(() => new Set());
+  const handleCheckIn = async () => {
+    const member = selectedMember;
+    if (!member || member.checkedIn || hasChanges || checkingInIds.has(member.id)) return;
+    const optimisticAt = new Date().toISOString();
+    setCheckingInIds((prev) => new Set(prev).add(member.id));
+    setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, checkedIn: true, checkedInAt: optimisticAt } : m)));
+    setSaveError("");
+    setSaveDetails([]);
+    setSaveSuccess(`Checked in ${member.studentName} (${member.rollNumber}).`);
+    try {
+      const res = await fetch(`/api/admin/students/${member.id}/check-in`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data) throw new Error(payload?.error || "Check-in failed");
+      const { checkedInAt, checkedInBy } = payload.data;
+      setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, checkedIn: true, checkedInAt: checkedInAt || optimisticAt, checkedInBy: checkedInBy || m.checkedInBy } : m)));
+    } catch (err) {
+      setMembers((prev) => prev.map((m) => (m.id === member.id ? { ...m, checkedIn: member.checkedIn, checkedInAt: member.checkedInAt, checkedInBy: member.checkedInBy } : m)));
+      setSaveSuccess("");
+      setSaveError(`${member.studentName} (${member.rollNumber}) was NOT checked in: ${err.message || "network error"}`);
+    } finally {
+      setCheckingInIds((prev) => {
+        const next = new Set(prev);
+        next.delete(member.id);
+        return next;
+      });
+    }
+  };
+
   const normalSportsCatalog = sportsCatalog.filter((s) => !s.isExemptFromSportLimit);
   const exemptSportsCatalog = sportsCatalog.filter((s) => s.isExemptFromSportLimit);
 
@@ -776,6 +811,25 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
+                      {!isCreating && selectedMember && (
+                        selectedMember.checkedIn ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-control border border-green-300 bg-green-wash px-3 py-1.5 text-sm font-bold text-brand-primary">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            Checked in
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleCheckIn}
+                            disabled={saving || hasChanges || checkingInIds.has(selectedMember.id)}
+                            title={hasChanges ? "Save the changes first, then check in" : "Check this student in"}
+                            className="btn btn-sm inline-flex items-center gap-1.5 border border-brand-primary bg-paper px-4 font-bold text-brand-primary hover:bg-green-wash disabled:opacity-50"
+                          >
+                            <UserCheck className="h-4 w-4" aria-hidden="true" />
+                            Check In
+                          </button>
+                        )
+                      )}
                       <button
                         type="button"
                         onClick={isCreating ? cancelCreateMember : handleReset}
