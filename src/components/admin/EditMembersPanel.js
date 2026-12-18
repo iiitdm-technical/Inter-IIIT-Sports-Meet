@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, UserPlus, ShieldAlert } from "lucide-react";
 import { GLOBAL_RULES } from "@/lib/sports/config";
 import { getSportName, getEventName, getCategoryLabel } from "@/lib/registration/labels";
@@ -121,6 +121,15 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     }, 0);
     return () => clearTimeout(timer);
   }, [initialFocus, loadInstituteRoster]);
+
+  // The member currently open, read by background saves when they finish.
+  const selectedIdRef = useRef(selectedId);
+  // Latest save number per member, so an older save finishing late never
+  // overwrites a newer edit of the same member.
+  const saveSeqRef = useRef(new Map());
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
 
   // Share the open student with the Check-in tab.
   useEffect(() => {
@@ -497,20 +506,55 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
       return;
     }
 
-    setSaving(true);
+    // Optimistic save: show the change as saved immediately, confirm with the
+    // server in the background, and put the edit back if the server refuses.
+    const previous = selectedMember;
+    const seq = (saveSeqRef.current.get(previous.id) || 0) + 1;
+    saveSeqRef.current.set(previous.id, seq);
+    const isLatest = () => saveSeqRef.current.get(previous.id) === seq;
+    const attempted = { name: draftName, roll: draftRoll, events: draftEvents };
+    const optimistic = {
+      ...previous,
+      studentName: normalizedDraftName,
+      rollNumber: normalizedDraftRoll,
+      events: draftEvents,
+    };
+    setMembers((prev) => prev.map((m) => (m.id === previous.id ? optimistic : m)));
+    setDraftName(optimistic.studentName);
+    setDraftRoll(optimistic.rollNumber);
+    setDraftEvents(optimistic.events);
     setSaveError("");
     setSaveDetails([]);
-    setSaveSuccess("");
     setSaveWarnings([]);
+    setSaveSuccess(`Saved changes for ${optimistic.studentName} (${optimistic.rollNumber}).`);
+
+    const undo = (message, details = []) => {
+      if (!isLatest()) {
+        setSaveError(`An earlier save for ${previous.studentName} (${previous.rollNumber}) failed: ${message}`);
+        return;
+      }
+      setMembers((prev) => prev.map((m) => (m.id === previous.id ? previous : m)));
+      setSaveSuccess("");
+      if (selectedIdRef.current === previous.id) {
+        setDraftName(attempted.name);
+        setDraftRoll(attempted.roll);
+        setDraftEvents(attempted.events);
+        setSaveError(message);
+        setSaveDetails(details);
+      } else {
+        setSaveError(`${previous.studentName} (${previous.rollNumber}) was NOT saved: ${message}`);
+        setSaveDetails(details);
+      }
+    };
 
     try {
-      const res = await fetch(`/api/admin/students/${selectedMember.id}`, {
+      const res = await fetch(`/api/admin/students/${previous.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: draftName,
-          rollNumber: draftRoll,
-          events: draftEvents.map((ev) => ({
+          name: attempted.name,
+          rollNumber: attempted.roll,
+          events: attempted.events.map((ev) => ({
             sportId: ev.sportId,
             eventId: ev.eventId,
             eventGender: ev.eventGender,
@@ -520,25 +564,22 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
       });
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data?.student) {
-        setSaveError(payload?.error || "Could not save member changes");
-        setSaveDetails(Array.isArray(payload?.details) ? payload.details : []);
+        undo(payload?.error || "Could not save member changes", Array.isArray(payload?.details) ? payload.details : []);
         return;
       }
 
       const updated = payload.data.student;
-      setMembers((prev) =>
-        prev.map((m) => (m.id === updated.id ? updated : m))
-      );
-      setDraftName(updated.studentName);
-      setDraftRoll(updated.rollNumber);
-      setDraftEvents(updated.events || []);
-      setSaveSuccess(`Saved changes for ${updated.studentName} (${updated.rollNumber}).`);
-      setSaveWarnings(payload.data.warnings || []);
       if (onMemberUpdated) onMemberUpdated();
+      if (!isLatest()) return;
+      setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+      if (selectedIdRef.current === updated.id) {
+        setDraftName(updated.studentName);
+        setDraftRoll(updated.rollNumber);
+        setDraftEvents(updated.events || []);
+        setSaveWarnings(payload.data.warnings || []);
+      }
     } catch {
-      setSaveError("Network error while saving member changes. Please try again.");
-    } finally {
-      setSaving(false);
+      undo("Network error while saving member changes. Please try again.");
     }
   };
 
