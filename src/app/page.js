@@ -268,6 +268,30 @@ export default function Home() {
         </dl>
       </section>
 
+      {/* ─── OPENING CEREMONY AGENDA ────────────────────────────────────── */}
+      <section className="px-4 pb-14 sm:px-6 lg:px-8" aria-labelledby="opening-ceremony-heading">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow">19 Dec 2026 · 5:00 PM onwards · Running Track</p>
+          <h2 id="opening-ceremony-heading" className="heading-section mt-2">Opening Ceremony · Programme Agenda</h2>
+          <a
+            href="/assets/docs/opening-ceremony-agenda.jpg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 block overflow-hidden rounded-card border border-line bg-paper shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
+          >
+            <Image
+              src="/assets/docs/opening-ceremony-agenda.jpg"
+              alt="Opening Ceremony programme agenda, 19 December 2026, 5:00 PM onwards at the Running Track, IIITDM Kancheepuram: assembly of contingents, arrival and introduction of dignitaries, prayer song, welcome address, felicitation, flag hoisting, march past, torch rally, oath taking, director and chief guest speeches, declaration of the meet, vote of thanks and national anthem."
+              width={1055}
+              height={1491}
+              sizes="(min-width: 768px) 48rem, 100vw"
+              className="h-auto w-full"
+            />
+          </a>
+          <p className="meta mt-3 text-sm">Tap the agenda to open it full size.</p>
+        </div>
+      </section>
+
       {/* ─── 3. PARTNERS & SPONSORS ────────────────────────────────────── */}
       <section className="border-t border-line bg-ivory-warm py-14 sm:py-20" aria-labelledby="sponsors-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
