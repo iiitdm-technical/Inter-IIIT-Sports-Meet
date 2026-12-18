@@ -88,6 +88,14 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     requireSyncToken(request);
+    // The live-scores app keeps its own copy of team lists; it must never change
+    // registrations here. Writes stay off unless explicitly re-enabled.
+    if (process.env.LIVESCORE_ALLOW_WRITES !== "true") {
+      return NextResponse.json(
+        { error: "Team changes in the live-scores app no longer change the main website. Edit players on the main website's Edit Members." },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
+    }
     const parsed = postSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues?.[0]?.message || "Invalid request" }, { status: 400 });
