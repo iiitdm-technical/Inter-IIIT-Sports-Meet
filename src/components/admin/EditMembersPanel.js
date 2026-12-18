@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, UserPlus, ShieldAlert } from "lucide-react";
 import { GLOBAL_RULES } from "@/lib/sports/config";
 import { getSportName, getEventName, getCategoryLabel } from "@/lib/registration/labels";
@@ -22,7 +22,7 @@ function sameEventsList(a, b) {
   return b.every((item) => setA.has(eventKey(item)));
 }
 
-export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
+export default function EditMembersPanel({ institutes = [], onMemberUpdated, focus = null, onFocusChange }) {
   const lockedInstitutes = useMemo(
     () =>
       institutes
@@ -31,7 +31,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
     [institutes]
   );
 
-  const [selectedIiit, setSelectedIiit] = useState("");
+  const [selectedIiit, setSelectedIiit] = useState(() => focus?.iiitCode || "");
   const [rosterLoading, setRosterLoading] = useState(false);
   const [rosterError, setRosterError] = useState("");
   const [registrationInfo, setRegistrationInfo] = useState(null);
@@ -111,6 +111,23 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated }) {
       setRosterLoading(false);
     }
   }, []);
+
+  // Open the IIIT/student last opened in Check-in or Edit Members (once, on mount).
+  const [initialFocus] = useState(focus);
+  useEffect(() => {
+    if (!initialFocus?.iiitCode) return;
+    const timer = setTimeout(() => {
+      loadInstituteRoster(initialFocus.iiitCode, { preserveSelectedId: initialFocus.studentId ?? null });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialFocus, loadInstituteRoster]);
+
+  // Share the open student with the Check-in tab.
+  useEffect(() => {
+    if (onFocusChange && selectedIiit && selectedId != null) {
+      onFocusChange({ iiitCode: selectedIiit, studentId: selectedId });
+    }
+  }, [onFocusChange, selectedIiit, selectedId]);
 
   const handleIiitChange = (iiitCode) => {
     setSelectedIiit(iiitCode);

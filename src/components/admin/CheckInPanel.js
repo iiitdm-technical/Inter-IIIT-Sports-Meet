@@ -14,6 +14,7 @@ import {
   UserMinus,
   Keyboard,
   Loader2,
+  UserPen,
 } from "lucide-react";
 import { getCategoryLabel, getEventName, getSportName } from "@/lib/registration/labels";
 import {
@@ -122,7 +123,7 @@ function writeCachedRoster(students, syncedAt) {
   }
 }
 
-export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
+export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = null, onFocusChange, onEditMember }) {
   const [initialCache] = useState(readCachedRoster);
   const hasInitialCache = Boolean(initialCache?.students?.length);
 
@@ -137,14 +138,15 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
 
   // Filters & view state
   const [query, setQuery] = useState("");
-  const [selectedIiit, setSelectedIiit] = useState("");
+  // Start on the IIIT/student last opened in Check-in or Edit Members.
+  const [selectedIiit, setSelectedIiit] = useState(() => focus?.iiitCode || "");
   const [statusFilter, setStatusFilter] = useState("all"); // 'all' | 'pending' | 'checked_in'
   const [genderFilter, setGenderFilter] = useState("all"); // 'all' | 'M' | 'F'
   const [sortBy, setSortBy] = useState("default"); // 'default' | 'name' | 'recent'
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
 
   // Selection & mutations
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(() => focus?.studentId ?? null);
   const [busyIds, setBusyIds] = useState(() => new Set());
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const [copiedRoll, setCopiedRoll] = useState(false);
@@ -346,6 +348,17 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
     }
     return null;
   }, [roster, selectedId, activeSelectedId]);
+
+  // Share the open student with the Edit Members tab.
+  // Only once the desk has actually searched, filtered or picked someone.
+  const hasFocusIntent = Boolean(selectedId || query.trim() || selectedIiit);
+  const focusIiit = hasFocusIntent ? displayedStudent?.iiitCode : undefined;
+  const focusStudentId = hasFocusIntent ? displayedStudent?.id : undefined;
+  useEffect(() => {
+    if (onFocusChange && focusIiit && focusStudentId != null) {
+      onFocusChange({ iiitCode: focusIiit, studentId: focusStudentId });
+    }
+  }, [onFocusChange, focusIiit, focusStudentId]);
 
   const handleFilterChange = (setter) => (value) => {
     setter(value);
@@ -1203,6 +1216,17 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess }) {
                     <span className={`chip ${displayedStudent.studentGender === "F" ? "chip-gold" : ""}`}>
                       {displayedStudent.studentGender === "F" ? "Female (F)" : "Male (M)"}
                     </span>
+                    {onEditMember && (
+                      <button
+                        type="button"
+                        onClick={() => onEditMember({ iiitCode: displayedStudent.iiitCode, studentId: displayedStudent.id })}
+                        title="Open this student in Edit Members"
+                        className="inline-flex items-center gap-1.5 rounded-control border border-brand-primary/40 bg-paper px-2.5 py-1 text-xs font-bold text-brand-primary transition-colors hover:bg-green-wash"
+                      >
+                        <UserPen className="h-3 w-3" aria-hidden="true" />
+                        <span>Edit member</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Registered Events */}

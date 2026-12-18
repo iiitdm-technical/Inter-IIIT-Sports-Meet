@@ -65,6 +65,8 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [activeTab, setActiveTab] = useState("entries");
+  // The IIIT/student open in Check-in or Edit Members, kept when switching tabs.
+  const [memberFocus, setMemberFocus] = useState(null);
   const [registrationsOverview, setRegistrationsOverview] = useState([]);
   const [adminAccounts, setAdminAccounts] = useState([]);
   const [verificationTarget, setVerificationTarget] = useState(null);
@@ -909,6 +911,8 @@ export default function AdminDashboardPage() {
         {(!isCheckInOnly || isDeskEditor) && activeTab === "edit-members" && (
           <EditMembersPanel
             institutes={registrationsOverview}
+            focus={memberFocus}
+            onFocusChange={setMemberFocus}
             onMemberUpdated={() => {
               if (!isCheckInOnly) refreshStats().catch(() => {});
               fetch(isCheckInOnly ? "/api/admin/institutes" : "/api/admin/registrations")
@@ -924,6 +928,9 @@ export default function AdminDashboardPage() {
         {((isCheckInOnly && !isDeskEditor) || activeTab === "checkin") && (
           <CheckInPanel
             currentUser={currentUser}
+            focus={memberFocus}
+            onFocusChange={setMemberFocus}
+            onEditMember={!isCheckInOnly || isDeskEditor ? (next) => { setMemberFocus(next); switchTab("edit-members"); } : undefined}
             onCheckInSuccess={isCheckInOnly ? undefined : () => {
               refreshStats().catch(() => {});
             }}
