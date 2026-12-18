@@ -823,7 +823,7 @@ export async function getInstituteMembersForEdit(iiitCode) {
  * Updates a single student's name, roll number, and/or sport participations
  * atomically while enforcing the IIIT's rulebook quotas and team limits.
  */
-export async function updateStudentMember(studentId, { name, rollNumber, events }) {
+export async function updateStudentMember(studentId, { name, rollNumber, gender, events }) {
   const db = getDb();
 
   return db.transaction(async (tx) => {
@@ -906,6 +906,7 @@ export async function updateStudentMember(studentId, { name, rollNumber, events 
       nextName: name,
       nextRollNumber: rollNumber,
       nextEvents: events,
+      nextGender: gender,
     });
 
     if (!validation.isValid) {
@@ -917,16 +918,26 @@ export async function updateStudentMember(studentId, { name, rollNumber, events 
     }
 
     const now = new Date();
-    const { normalizedName, normalizedRollNumber, normalizedEvents } = validation;
+    const { normalizedName, normalizedRollNumber, normalizedGender, normalizedEvents } = validation;
+    const genderChanged = normalizedGender !== target.gender;
 
     await tx
       .update(students)
       .set({
         name: normalizedName,
         rollNumber: normalizedRollNumber,
+        gender: normalizedGender,
         updatedAt: now,
       })
       .where(eq(students.id, studentId));
+
+    if (genderChanged) {
+      const boysCount = rosterStudents.filter((s) => (s.id === studentId ? normalizedGender : s.gender) === "M").length;
+      await tx
+        .update(registrations)
+        .set({ boysCount, girlsCount: rosterStudents.length - boysCount, updatedAt: now })
+        .where(eq(registrations.id, registration.id));
+    }
 
     // Replace participations for this student inside the locked transaction
     await tx
@@ -958,7 +969,10 @@ export async function updateStudentMember(studentId, { name, rollNumber, events 
       })),
     ];
 
-    const occupancy = buildRosterOccupancy(rosterStudents, updatedParticipations);
+    const occupancy = buildRosterOccupancy(
+      rosterStudents.map((s) => (s.id === studentId ? { ...s, gender: normalizedGender } : s)),
+      updatedParticipations
+    );
 
     return {
       student: {
@@ -968,7 +982,7 @@ export async function updateStudentMember(studentId, { name, rollNumber, events 
         iiitName: registration.iiitName,
         rollNumber: normalizedRollNumber,
         studentName: normalizedName,
-        studentGender: target.gender,
+        studentGender: normalizedGender,
         checkedIn: Boolean(target.checkedIn),
         checkedInAt: target.checkedInAt || null,
         checkedInBy: target.checkedInBy || null,
@@ -983,6 +997,7 @@ export async function updateStudentMember(studentId, { name, rollNumber, events 
       previous: {
         studentName: target.name,
         rollNumber: target.rollNumber,
+        gender: target.gender,
         events: previousEvents,
       },
       warnings: validation.warnings,

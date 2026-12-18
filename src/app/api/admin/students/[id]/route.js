@@ -13,6 +13,7 @@ export const runtime = "nodejs";
 const updateMemberSchema = z.object({
   name: z.string().trim().min(1, "Student name is required").max(128, "Student name is too long"),
   rollNumber: z.string().trim().min(1, "Roll number is required").max(64, "Roll number is too long"),
+  gender: z.enum(["M", "F"], { error: "Gender must be M or F" }).optional(),
   events: z
     .array(
       z.object({
@@ -53,6 +54,7 @@ export async function PATCH(request, context) {
     const result = await updateStudentMember(studentId, {
       name: parsed.data.name,
       rollNumber: parsed.data.rollNumber,
+      gender: parsed.data.gender,
       events: parsed.data.events,
     });
 
@@ -68,6 +70,7 @@ export async function PATCH(request, context) {
         after: {
           studentName: result.student.studentName,
           rollNumber: result.student.rollNumber,
+          gender: result.student.studentGender,
           events: result.student.events,
         },
         warnings: result.warnings,

@@ -167,7 +167,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     };
   }, [members]);
 
-  const activeGender = isCreating ? draftGender : selectedMember?.studentGender || null;
+  const activeGender = isCreating || selectedMember ? draftGender : null;
 
   const startCreateMember = () => {
     if (!selectedIiit || contingentCounts.totalFull) return;
@@ -211,7 +211,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
   };
 
   const handleDraftGenderChange = (nextGender) => {
-    if (!isCreating || nextGender === draftGender) return;
+    if (nextGender === draftGender) return;
     setDraftGender(nextGender);
     // Drop any gender-specific events that don't match the new gender (keep mixed events)
     setDraftEvents((prev) =>
@@ -350,14 +350,16 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     if (!selectedMember) return false;
     if (normalizedDraftName !== selectedMember.studentName) return true;
     if (normalizedDraftRoll !== selectedMember.rollNumber) return true;
+    if (draftGender !== selectedMember.studentGender) return true;
     return !sameEventsList(draftEvents, selectedMember.events || []);
-  }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftEvents]);
+  }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftGender, draftEvents]);
 
   const changeSummary = useMemo(() => {
     if (!selectedMember) return [];
     const parts = [];
     if (normalizedDraftName !== selectedMember.studentName) parts.push("Name updated");
     if (normalizedDraftRoll !== selectedMember.rollNumber) parts.push("Roll number updated");
+    if (draftGender !== selectedMember.studentGender) parts.push(`Gender → ${draftGender === "M" ? "Men" : "Women"}`);
     const origKeys = new Set((selectedMember.events || []).map(eventKey));
     const draftKeys = new Set(draftEvents.map(eventKey));
     let added = 0;
@@ -367,7 +369,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     if (added > 0) parts.push(`+${added} event${added === 1 ? "" : "s"}`);
     if (removed > 0) parts.push(`-${removed} event${removed === 1 ? "" : "s"}`);
     return parts;
-  }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftEvents]);
+  }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftGender, draftEvents]);
 
   const handleAddEvent = () => {
     if (!selectedOption) return;
@@ -512,11 +514,12 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     const seq = (saveSeqRef.current.get(previous.id) || 0) + 1;
     saveSeqRef.current.set(previous.id, seq);
     const isLatest = () => saveSeqRef.current.get(previous.id) === seq;
-    const attempted = { name: draftName, roll: draftRoll, events: draftEvents };
+    const attempted = { name: draftName, roll: draftRoll, gender: draftGender, events: draftEvents };
     const optimistic = {
       ...previous,
       studentName: normalizedDraftName,
       rollNumber: normalizedDraftRoll,
+      studentGender: draftGender,
       events: draftEvents,
     };
     setMembers((prev) => prev.map((m) => (m.id === previous.id ? optimistic : m)));
@@ -538,6 +541,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
       if (selectedIdRef.current === previous.id) {
         setDraftName(attempted.name);
         setDraftRoll(attempted.roll);
+        setDraftGender(attempted.gender);
         setDraftEvents(attempted.events);
         setSaveError(message);
         setSaveDetails(details);
@@ -554,6 +558,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
         body: JSON.stringify({
           name: attempted.name,
           rollNumber: attempted.roll,
+          gender: attempted.gender,
           events: attempted.events.map((ev) => ({
             sportId: ev.sportId,
             eventId: ev.eventId,
@@ -575,6 +580,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
       if (selectedIdRef.current === updated.id) {
         setDraftName(updated.studentName);
         setDraftRoll(updated.rollNumber);
+        setDraftGender(updated.studentGender);
         setDraftEvents(updated.events || []);
         setSaveWarnings(payload.data.warnings || []);
       }
@@ -1067,7 +1073,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
                     </div>
                   </div>
 
-                  {isCreating && (
+                  {(isCreating || selectedMember) && (
                     <div className="mt-4">
                       <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-muted">
                         Gender
@@ -1075,25 +1081,30 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
                       <div className="inline-flex rounded-control border border-line bg-paper p-1 text-sm font-bold" role="group" aria-label="Select member gender">
                         <button
                           type="button"
-                          disabled={contingentCounts.menFull}
+                          disabled={contingentCounts.menFull && (isCreating || selectedMember?.studentGender !== "M")}
                           onClick={() => handleDraftGenderChange("M")}
                           className={`rounded-[6px] px-4 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                             draftGender === "M" ? "bg-brand-primary text-white" : "text-ink-soft hover:bg-ivory"
                           }`}
                         >
-                          Men (M) {contingentCounts.menFull ? "· Full" : ""}
+                          Men (M) {contingentCounts.menFull && (isCreating || selectedMember?.studentGender !== "M") ? "· Full" : ""}
                         </button>
                         <button
                           type="button"
-                          disabled={contingentCounts.womenFull}
+                          disabled={contingentCounts.womenFull && (isCreating || selectedMember?.studentGender !== "F")}
                           onClick={() => handleDraftGenderChange("F")}
                           className={`rounded-[6px] px-4 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                             draftGender === "F" ? "bg-brand-accent text-white" : "text-ink-soft hover:bg-ivory"
                           }`}
                         >
-                          Women (F) {contingentCounts.womenFull ? "· Full" : ""}
+                          Women (F) {contingentCounts.womenFull && (isCreating || selectedMember?.studentGender !== "F") ? "· Full" : ""}
                         </button>
                       </div>
+                      {!isCreating && selectedMember && draftGender !== selectedMember.studentGender && (
+                        <p className="mt-1.5 text-xs font-semibold text-amber-800">
+                          Changing gender removed this student&apos;s {selectedMember.studentGender === "M" ? "men's" : "women's"} events. Add {draftGender === "M" ? "men's" : "women's"} events, then Save.
+                        </p>
+                      )}
                       {createGenderCapBlocked && (
                         <p className="mt-1.5 text-xs font-semibold text-red-700">
                           Institute headcount limit reached for this gender.
@@ -1110,7 +1121,7 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
                       Sports &amp; Events ({draftEvents.length})
                     </h4>
                     <span className="meta">
-                      {isCreating ? `Showing options for ${activeGender === "M" ? "Men" : "Women"}` : `Gender is locked (${activeGender})`}
+                      {`Showing options for ${activeGender === "M" ? "Men" : "Women"}`}
                     </span>
                   </div>
 

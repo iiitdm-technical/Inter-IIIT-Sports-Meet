@@ -374,6 +374,7 @@ export function validateMemberEdit({
   nextName,
   nextRollNumber,
   nextEvents,
+  nextGender,
 }) {
   const errors = [];
   const warnings = [];
@@ -389,6 +390,10 @@ export function validateMemberEdit({
 
   const normalizedName = normalizeName(nextName);
   const normalizedRollNumber = normalizeRoll(nextRollNumber);
+  // Gender may be corrected too; the full roster check below re-applies the
+  // 100-men / 50-women caps and the event gender rules for the new gender.
+  const normalizedGender =
+    nextGender == null || nextGender === "" ? target.gender : String(nextGender).trim().toUpperCase();
 
   if (!normalizedName) {
     errors.push("Student name is required.");
@@ -400,6 +405,10 @@ export function validateMemberEdit({
     errors.push("Roll number is required.");
   } else if (normalizedRollNumber.length > 64) {
     errors.push("Roll number must be 64 characters or fewer.");
+  }
+
+  if (normalizedGender !== "M" && normalizedGender !== "F") {
+    errors.push("Gender must be M or F.");
   }
 
   // Check duplicate roll number within the same IIIT
@@ -423,6 +432,8 @@ export function validateMemberEdit({
       warnings,
       normalizedName,
       normalizedRollNumber,
+      normalizedGender,
+    normalizedGender,
       normalizedEvents: [],
     };
   }
@@ -452,6 +463,8 @@ export function validateMemberEdit({
       warnings,
       normalizedName,
       normalizedRollNumber,
+      normalizedGender,
+    normalizedGender,
       normalizedEvents,
     };
   }
@@ -465,7 +478,7 @@ export function validateMemberEdit({
     return {
       rollNumber: roll,
       name,
-      gender: s.gender,
+      gender: s.id === targetStudentId ? normalizedGender : s.gender,
     };
   });
 
@@ -509,6 +522,7 @@ export function validateMemberEdit({
     warnings,
     normalizedName,
     normalizedRollNumber,
+    normalizedGender,
     normalizedEvents,
   };
 }

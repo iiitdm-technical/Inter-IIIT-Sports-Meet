@@ -262,3 +262,80 @@ test("validateNewMember enforces female contingent cap (50 women) and team limit
   assert.equal(overCap.isValid, false);
   assert.match(overCap.errors[0], /Maximum women limit exceeded/i);
 });
+
+test("gender can be corrected when the events match the new gender", () => {
+  const { students, participations } = sampleRoster();
+  const result = validateMemberEdit({
+    students,
+    participations,
+    targetStudentId: 1,
+    nextName: "RAVI KUMAR",
+    nextRollNumber: "2023BCS001",
+    nextGender: "F",
+    nextEvents: [{ sportId: "table_tennis", eventId: "team", eventGender: "F", isReserve: false }],
+  });
+  assert.equal(result.isValid, true, result.errors.join("; "));
+  assert.equal(result.normalizedGender, "F");
+});
+
+test("gender change keeps the old gender when not given", () => {
+  const { students, participations } = sampleRoster();
+  const result = validateMemberEdit({
+    students,
+    participations,
+    targetStudentId: 3,
+    nextName: "PRIYA SHARMA",
+    nextRollNumber: "2023BCS003",
+    nextEvents: [{ sportId: "table_tennis", eventId: "team", eventGender: "F", isReserve: false }],
+  });
+  assert.equal(result.isValid, true, result.errors.join("; "));
+  assert.equal(result.normalizedGender, "F");
+});
+
+test("gender change is refused when an event no longer matches the student's gender", () => {
+  const { students, participations } = sampleRoster();
+  const result = validateMemberEdit({
+    students,
+    participations,
+    targetStudentId: 1,
+    nextName: "RAVI KUMAR",
+    nextRollNumber: "2023BCS001",
+    nextGender: "F",
+    nextEvents: [{ sportId: "table_tennis", eventId: "team", eventGender: "M", isReserve: false }],
+  });
+  assert.equal(result.isValid, false);
+});
+
+test("gender change is refused when the new gender's contingent cap is full", () => {
+  const students = [{ id: 1, rollNumber: "R1", name: "A", gender: "M" }];
+  const participations = [{ studentId: 1, sportId: "chess", eventId: "team", gender: "mixed", isReserve: false }];
+  for (let i = 0; i < 50; i++) {
+    students.push({ id: 100 + i, rollNumber: `F${i}`, name: `F ${i}`, gender: "F" });
+    participations.push({ studentId: 100 + i, sportId: "athletics", eventId: "100m", gender: "F", isReserve: true });
+  }
+  const result = validateMemberEdit({
+    students,
+    participations,
+    targetStudentId: 1,
+    nextName: "A",
+    nextRollNumber: "R1",
+    nextGender: "F",
+    nextEvents: [{ sportId: "chess", eventId: "team", eventGender: "mixed", isReserve: false }],
+  });
+  assert.equal(result.isValid, false);
+  assert.ok(result.errors.some((e) => /women limit/i.test(e)), result.errors.join("; "));
+});
+
+test("an invalid gender value is refused", () => {
+  const { students, participations } = sampleRoster();
+  const result = validateMemberEdit({
+    students,
+    participations,
+    targetStudentId: 1,
+    nextName: "RAVI KUMAR",
+    nextRollNumber: "2023BCS001",
+    nextGender: "X",
+    nextEvents: [{ sportId: "table_tennis", eventId: "team", eventGender: "M", isReserve: false }],
+  });
+  assert.equal(result.isValid, false);
+});
