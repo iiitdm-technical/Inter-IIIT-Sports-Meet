@@ -335,18 +335,20 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
       (draftGender === "M" && contingentCounts.menFull) ||
       (draftGender === "F" && contingentCounts.womenFull));
 
+  // Compare with the stored value exactly (not case-folded), so a name or roll
+  // stored in the wrong case can still be saved in its normalized form.
   const hasChanges = useMemo(() => {
     if (!selectedMember) return false;
-    if (normalizedDraftName !== normalizeName(selectedMember.studentName)) return true;
-    if (normalizedDraftRoll !== normalizeRoll(selectedMember.rollNumber)) return true;
+    if (normalizedDraftName !== selectedMember.studentName) return true;
+    if (normalizedDraftRoll !== selectedMember.rollNumber) return true;
     return !sameEventsList(draftEvents, selectedMember.events || []);
   }, [selectedMember, normalizedDraftName, normalizedDraftRoll, draftEvents]);
 
   const changeSummary = useMemo(() => {
     if (!selectedMember) return [];
     const parts = [];
-    if (normalizedDraftName !== normalizeName(selectedMember.studentName)) parts.push("Name updated");
-    if (normalizedDraftRoll !== normalizeRoll(selectedMember.rollNumber)) parts.push("Roll number updated");
+    if (normalizedDraftName !== selectedMember.studentName) parts.push("Name updated");
+    if (normalizedDraftRoll !== selectedMember.rollNumber) parts.push("Roll number updated");
     const origKeys = new Set((selectedMember.events || []).map(eventKey));
     const draftKeys = new Set(draftEvents.map(eventKey));
     let added = 0;
