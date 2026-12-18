@@ -37,6 +37,13 @@ function validateSettings() {
     console.warn("WARN official UPI settings are unset; the optional payment QR remains disabled.");
   }
 
+  const livescoreToken = process.env.LIVESCORE_SYNC_TOKEN || "";
+  if (!livescoreToken) {
+    console.warn("WARN LIVESCORE_SYNC_TOKEN is unset; the live-scores app cannot read or edit team lists.");
+  } else if (livescoreToken.length < 32) {
+    throw new Error("LIVESCORE_SYNC_TOKEN must be at least 32 characters");
+  }
+
   if (process.env.NEXT_PUBLIC_SITE_URL) {
     const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL);
     if (siteUrl.protocol !== "https:" && siteUrl.hostname !== "localhost") {
