@@ -53,6 +53,7 @@ const sponsors = [
   // { name: 'ALR Labs', src: '/assets/sponsors/alr-labs.webp' },
   { name: 'Microsun Bioplants', src: '/assets/sponsors/microsun-bioplants.webp' },
   { name: 'Biolivz Research Center', src: '/assets/sponsors/biolivz-research-center.webp' },
+  { name: 'Srinacss Enviro Private Limited', src: '/assets/sponsors/srinacss-enviro.webp' },
 ];
 
 function HomeGalleryScroller() {
