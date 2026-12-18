@@ -6,8 +6,11 @@
  * admin corrections back through these functions, which reuse the Edit Members
  * service so every rulebook limit is enforced exactly as on the admin page.
  */
+import { inArray } from "drizzle-orm";
+import { getDb } from "@/db/index.js";
+import { registrations } from "@/db/schema.js";
 import { createStudentMember, getInstituteMembersForEdit, updateStudentMember } from "@/lib/admin/service";
-import { SPORTS_CONFIG } from "@/lib/sports/config";
+import { GLOBAL_RULES, SPORTS_CONFIG } from "@/lib/sports/config";
 
 /** Head-to-head sports in the live-scores app all register as one "team" event per gender. */
 const TEAM_EVENT_ID = "team";
@@ -140,4 +143,45 @@ export async function updateIdentity({ iiitCode, studentId, name, rollNumber }) 
     events: editableEvents(member.events),
   });
   return { student: result.student, warnings: result.warnings || [] };
+}
+
+/**
+ * Read-only snapshot for the live-scores app's own copy: every college's
+ * students with their events and desk check-in, plus the rulebook limits the
+ * app needs to check per-match line-up changes. Nothing is written.
+ */
+export async function exportForLivescore() {
+  const regs = await getDb()
+    .select({ iiitCode: registrations.iiitCode })
+    .from(registrations)
+    .where(inArray(registrations.status, ["payment_pending", "submitted"]));
+  const colleges = [];
+  for (const { iiitCode } of regs) {
+    const data = await getInstituteMembersForEdit(iiitCode);
+    colleges.push({
+      iiitCode: data.registration.iiitCode,
+      iiitName: data.registration.iiitName,
+      students: data.students.map((m) => ({
+        id: m.id,
+        name: m.studentName,
+        rollNumber: m.rollNumber,
+        gender: m.studentGender,
+        checkedIn: Boolean(m.checkedIn),
+        events: m.events.map((e) => ({ sportId: e.sportId, eventId: e.eventId, eventGender: e.eventGender, isReserve: Boolean(e.isReserve) })),
+      })),
+    });
+  }
+  const teamLimits = {};
+  for (const [id, sport] of Object.entries(SPORTS_CONFIG)) {
+    if (sport.teamLimits) teamLimits[id] = sport.teamLimits;
+  }
+  return {
+    exportedAt: new Date().toISOString(),
+    rules: {
+      teamLimits,
+      maxNormalSportsPerStudent: GLOBAL_RULES.MAX_NORMAL_SPORTS_PER_STUDENT,
+      exemptSports: GLOBAL_RULES.EXEMPT_SPORTS_FROM_2_SPORT_LIMIT,
+    },
+    colleges,
+  };
 }

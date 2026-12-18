@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { errorResponse } from "@/lib/security/respond";
 import { audit } from "@/lib/security/audit";
-import { addToTeam, getTeamRoster, listCollegeMembers, removeFromTeam, updateIdentity } from "@/lib/livescore/rosters";
+import { addToTeam, exportForLivescore, getTeamRoster, listCollegeMembers, removeFromTeam, updateIdentity } from "@/lib/livescore/rosters";
 
 export const runtime = "nodejs";
 
@@ -70,6 +70,9 @@ export async function GET(request) {
     requireSyncToken(request);
     const { searchParams } = new URL(request.url);
     const op = searchParams.get("op");
+    if (op === "export") {
+      return NextResponse.json({ success: true, data: await exportForLivescore() }, noStore);
+    }
     const iiitCode = code.parse(searchParams.get("iiitCode") || "");
     if (op === "team") {
       const data = await getTeamRoster(iiitCode, sportId.parse(searchParams.get("sportId") || ""), gender.parse(searchParams.get("gender")));
