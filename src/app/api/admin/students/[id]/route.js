@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { errorResponse } from "@/lib/security/respond";
 import { requireAuth } from "@/lib/auth/session";
+import { assertCanEditMembers } from "@/lib/auth/member-editors";
 import { LIMITS, enforce } from "@/lib/security/rate-limit";
 import { audit } from "@/lib/security/audit";
 import { getClientIp } from "@/lib/security/request";
@@ -27,7 +28,7 @@ const updateMemberSchema = z.object({
 
 export async function PATCH(request, context) {
   try {
-    const admin = await requireAuth(["admin"]);
+    const admin = assertCanEditMembers(await requireAuth(["admin", "checkin"]));
     await enforce(`admin_member_edit:${admin.userId}`, LIMITS.adminWrite);
 
     const { id } = await context.params;

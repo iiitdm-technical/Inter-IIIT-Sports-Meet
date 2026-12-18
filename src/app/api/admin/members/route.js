@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { errorResponse } from "@/lib/security/respond";
 import { requireAuth } from "@/lib/auth/session";
+import { assertCanEditMembers } from "@/lib/auth/member-editors";
 import { LIMITS, enforce } from "@/lib/security/rate-limit";
 import { audit } from "@/lib/security/audit";
 import { getClientIp } from "@/lib/security/request";
@@ -29,7 +30,7 @@ const createMemberSchema = z.object({
 
 export async function GET(request) {
   try {
-    await requireAuth(["admin"]);
+    assertCanEditMembers(await requireAuth(["admin", "checkin"]));
 
     const { searchParams } = new URL(request.url);
     const iiitCode = (searchParams.get("iiitCode") || "").trim();
@@ -47,7 +48,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const admin = await requireAuth(["admin"]);
+    const admin = assertCanEditMembers(await requireAuth(["admin", "checkin"]));
     await enforce(`admin_member_create:${admin.userId}`, LIMITS.adminWrite);
 
     const rawBody = await request.json().catch(() => null);

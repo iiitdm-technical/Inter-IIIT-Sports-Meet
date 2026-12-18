@@ -198,7 +198,8 @@ export default function AdminDashboardPage() {
 
         setCurrentUser(authData.user);
         if (authData.user.role === "checkin") {
-          setActiveTab("checkin");
+          const requestedDeskTab = new URLSearchParams(window.location.search).get("tab");
+          setActiveTab(authData.user.canEditMembers && requestedDeskTab === "edit-members" ? "edit-members" : "checkin");
           try {
             const instRes = await fetch("/api/admin/institutes");
             if (!instRes.ok) throw new Error();
@@ -424,7 +425,8 @@ export default function AdminDashboardPage() {
   }
 
   const isCheckInOnly = currentUser?.role === "checkin";
-  const isCheckInView = isCheckInOnly || activeTab === "checkin";
+  const isDeskEditor = isCheckInOnly && currentUser?.canEditMembers === true;
+  const isCheckInView = activeTab === "checkin" || (isCheckInOnly && !isDeskEditor);
   const containerWidth = isCheckInView ? "max-w-[1440px]" : "max-w-7xl";
   const tableHead = "sticky top-0 z-[1] border-b border-line bg-ivory px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted";
   const filterLabel = "mb-1.5 block text-sm font-semibold text-ink";
@@ -533,9 +535,12 @@ export default function AdminDashboardPage() {
         {stats?.storage && <StorageCard storage={stats.storage} />}
 
         {/* Tab Nav */}
-        {!isCheckInOnly && (
+        {(!isCheckInOnly || isDeskEditor) && (
         <div role="tablist" aria-label="Dashboard sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-          {[["entries", "Registration Entries"], ["students", "Unique Students"], ["edit-members", "Edit Members"], ["checkin", "Check-in"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]].map(([tab, tabLabel]) => (
+          {(isDeskEditor
+            ? [["checkin", "Check-in"], ["edit-members", "Edit Members"]]
+            : [["entries", "Registration Entries"], ["students", "Unique Students"], ["edit-members", "Edit Members"], ["checkin", "Check-in"], ["payments", "IIITs & Payments"], ["admins", "Admin Accounts"]]
+          ).map(([tab, tabLabel]) => (
             <button
               key={tab}
               type="button"
@@ -900,13 +905,13 @@ export default function AdminDashboardPage() {
         </div>
         )}
 
-        {/* Edit Members Tab (Admin only) */}
-        {!isCheckInOnly && activeTab === "edit-members" && (
+        {/* Edit Members Tab (admins and member-editor desk accounts) */}
+        {(!isCheckInOnly || isDeskEditor) && activeTab === "edit-members" && (
           <EditMembersPanel
             institutes={registrationsOverview}
             onMemberUpdated={() => {
-              refreshStats().catch(() => {});
-              fetch("/api/admin/registrations")
+              if (!isCheckInOnly) refreshStats().catch(() => {});
+              fetch(isCheckInOnly ? "/api/admin/institutes" : "/api/admin/registrations")
                 .then(async (res) => {
                   if (res.ok) setRegistrationsOverview((await res.json()).data || []);
                 })
@@ -916,7 +921,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Student Check-in Tab */}
-        {(isCheckInOnly || activeTab === "checkin") && (
+        {((isCheckInOnly && !isDeskEditor) || activeTab === "checkin") && (
           <CheckInPanel
             currentUser={currentUser}
             onCheckInSuccess={isCheckInOnly ? undefined : () => {

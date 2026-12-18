@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
+import { canEditMembers } from "@/lib/auth/member-editors";
 import { getRegistrationForIIIT } from "@/lib/registration/service";
 import { getRegistrationClosesAt } from "@/lib/registration/deadline";
 
@@ -33,6 +34,7 @@ export async function GET() {
         role: session.role,
         iiitName: session.iiitName,
         iiitCode: session.iiitCode,
+        canEditMembers: canEditMembers(session),
       },
       registration: registrationState,
       registrationClosesAt: closesAt ? closesAt.toISOString() : null,
