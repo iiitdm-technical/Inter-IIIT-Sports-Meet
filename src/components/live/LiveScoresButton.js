@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from 'react';
 
 export const LIVE_SCORE_URL = 'https://livescoreinteriiit.iiitdm.ac.in/';
-export const APK_URL = '/assets/live-score-app.apk';
+// Served from the live-scores server in Bengaluru (much faster in India than this US host).
+export const APK_URL = 'https://livescoreinteriiit.iiitdm.ac.in/downloads/live-score-app.apk';
 
 const subscribe = () => () => {};
 const getServerSnapshot = () => false;
