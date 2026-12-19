@@ -21,6 +21,7 @@ import {
   prepareStudentSearchIndex,
   filterAndRankStudents,
   computeCheckInSummary,
+  computeSportOptions,
   applyStatusUpdates,
 } from "@/lib/admin/checkin-search";
 
@@ -140,6 +141,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
   const [query, setQuery] = useState("");
   // Start on the IIIT/student last opened in Check-in or Edit Members.
   const [selectedIiit, setSelectedIiit] = useState(() => focus?.iiitCode || "");
+  const [selectedSport, setSelectedSport] = useState("");
   const [statusFilter, setStatusFilter] = useState("all"); // 'all' | 'pending' | 'checked_in'
   const [genderFilter, setGenderFilter] = useState("all"); // 'all' | 'M' | 'F'
   const [sortBy, setSortBy] = useState("default"); // 'default' | 'name' | 'recent'
@@ -305,6 +307,11 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
     return computeCheckInSummary(scoped);
   }, [roster, selectedIiit, summary]);
 
+  const sportOptions = useMemo(
+    () => computeSportOptions(roster, { iiit: selectedIiit, gender: genderFilter }),
+    [roster, selectedIiit, genderFilter],
+  );
+
   const deferredQuery = useDeferredValue(query);
   const isSearching = query !== deferredQuery;
 
@@ -318,11 +325,12 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
       filterAndRankStudents(roster, {
         query: deferredQuery,
         iiit: selectedIiit,
+        sport: selectedSport,
         status: statusFilter,
         gender: genderFilter,
         sort: sortBy,
       }),
-    [roster, deferredQuery, selectedIiit, statusFilter, genderFilter, sortBy],
+    [roster, deferredQuery, selectedIiit, selectedSport, statusFilter, genderFilter, sortBy],
   );
 
   const visibleRows = useMemo(
@@ -370,6 +378,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
   const resetAllFilters = () => {
     setQuery("");
     setSelectedIiit("");
+    setSelectedSport("");
     setStatusFilter("all");
     setGenderFilter("all");
     setSortBy("default");
@@ -378,7 +387,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
   };
 
   const hasActiveFilters = Boolean(
-    query.trim() || selectedIiit || statusFilter !== "all" || genderFilter !== "all",
+    query.trim() || selectedIiit || selectedSport || statusFilter !== "all" || genderFilter !== "all",
   );
 
   // Optimistic Check-In
@@ -803,9 +812,9 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
 
       {/* Unified Filter & Search Toolbar */}
       <div className="card p-3.5 sm:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           {/* Primary Instant Search */}
-          <div className="relative flex-1 min-w-0">
+          <div className="relative flex-1 min-w-0 lg:min-w-[280px]">
             <label htmlFor="checkin-search" className="sr-only">
               Search student by name, roll number, institute, or sport
             </label>
@@ -869,6 +878,26 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
                 <option key={inst.iiitCode} value={inst.iiitCode}>
                   {inst.iiitName} ({inst.checkedIn}/{inst.total})
                   {inst.pending === 0 ? " ✓" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sport Selector */}
+          <div className="w-full lg:w-[210px] shrink-0">
+            <label htmlFor="checkin-sport" className="sr-only">
+              Filter by sport
+            </label>
+            <select
+              id="checkin-sport"
+              value={selectedSport}
+              onChange={(e) => handleFilterChange(setSelectedSport)(e.target.value)}
+              className="w-full rounded-control border border-line bg-white px-3 py-2.5 text-sm font-medium text-ink outline-none transition-colors focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
+            >
+              <option value="">All Sports</option>
+              {sportOptions.map((option) => (
+                <option key={option.sportId} value={option.sportId}>
+                  {option.name} ({option.count})
                 </option>
               ))}
             </select>
@@ -1051,7 +1080,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
               <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                 <p className="text-sm font-bold text-ink">No matching students</p>
                 <p className="mt-1 max-w-sm text-xs text-ink-muted">
-                  Try searching by partial name, last 3–4 digits of roll number, or switch the institute/status filter.
+                  Try searching by partial name, last 3–4 digits of roll number, or switch the institute/sport/status filter.
                 </p>
                 {hasActiveFilters && (
                   <button
@@ -1064,7 +1093,7 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
                 )}
               </div>
             ) : (
-              visibleRows.map((student) => {
+              visibleRows.map((student, index) => {
                 const isSelected = displayedStudent?.id === student.id;
                 const isBusy = busyIds.has(student.id);
                 return (
@@ -1094,6 +1123,9 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
                         : "border-l-transparent hover:bg-ivory/80"
                     }`}
                   >
+                    <span className="w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-ink-muted">
+                      {index + 1}.
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p className="truncate text-sm font-bold text-ink">

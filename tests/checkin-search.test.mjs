@@ -4,6 +4,7 @@ import {
   prepareStudentSearchIndex,
   filterAndRankStudents,
   computeCheckInSummary,
+  computeSportOptions,
   applyStatusUpdates,
 } from "../src/lib/admin/checkin-search.js";
 
@@ -62,6 +63,28 @@ test("supports multi-token search across name, roll number, institute, and sport
 
   const bySport = filterAndRankStudents(SAMPLE, { query: "badminton" });
   assert.deepEqual(bySport.rows.map((r) => r.id), [1]);
+});
+
+test("filters by sport within an institute and gender", () => {
+  const ids = (filters) => filterAndRankStudents(SAMPLE, filters).rows.map((r) => r.id);
+  assert.deepEqual(ids({ sport: "badminton" }), [1]);
+  assert.deepEqual(ids({ iiit: "iiita", sport: "badminton", gender: "M" }), [1]);
+  assert.deepEqual(ids({ iiit: "iiita", sport: "badminton", gender: "F" }), []);
+  assert.deepEqual(ids({ iiit: "iiitdm", sport: "badminton" }), []);
+});
+
+test("counts each player once per sport within the chosen scope", () => {
+  const multi = [...SAMPLE, {
+    ...SAMPLE[1],
+    id: 4,
+    events: [
+      { sportId: "athletics", eventId: "100m", eventGender: "F" },
+      { sportId: "athletics", eventId: "200m", eventGender: "F" },
+    ],
+  }];
+  const counts = (scope) => Object.fromEntries(computeSportOptions(multi, scope).map((o) => [o.sportId, o.count]));
+  assert.deepEqual(counts(), { athletics: 2, badminton: 1, basketball: 1 });
+  assert.deepEqual(counts({ iiit: "iiita", gender: "F" }), { athletics: 2, badminton: 0, basketball: 0 });
 });
 
 test("computes live status counts independent of active status tab", () => {

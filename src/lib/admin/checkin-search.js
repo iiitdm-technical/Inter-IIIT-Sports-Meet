@@ -93,7 +93,7 @@ function scoreStudent(student, rawQuery, compactQuery, tokens) {
  */
 export function filterAndRankStudents(
   indexedStudents,
-  { query = "", iiit = "", status = "all", gender = "all", sort = "default" } = {},
+  { query = "", iiit = "", sport = "", status = "all", gender = "all", sort = "default" } = {},
 ) {
   const trimmed = String(query || "").trim().toLowerCase();
   const compactQuery = normalizeCompact(trimmed);
@@ -107,6 +107,7 @@ export function filterAndRankStudents(
   for (const student of indexedStudents) {
     if (iiit && student.iiitCode !== iiit) continue;
     if (gender !== "all" && student.studentGender !== gender) continue;
+    if (sport && !student.events?.some((ev) => ev.sportId === sport)) continue;
 
     let score = 0;
     if (tokens.length > 0) {
@@ -156,6 +157,24 @@ export function filterAndRankStudents(
       checkedIn: checkedInMatching,
     },
   };
+}
+
+/**
+ * Lists every sport in the roster with its player count for the chosen
+ * institute and gender. A student in several events of a sport counts once.
+ */
+export function computeSportOptions(students, { iiit = "", gender = "all" } = {}) {
+  const counts = new Map();
+  for (const student of students) {
+    const inScope =
+      (!iiit || student.iiitCode === iiit) &&
+      (gender === "all" || student.studentGender === gender);
+    for (const sportId of new Set((student.events || []).map((ev) => ev.sportId))) {
+      counts.set(sportId, (counts.get(sportId) || 0) + (inScope ? 1 : 0));
+    }
+  }
+  return Array.from(counts, ([sportId, count]) => ({ sportId, name: getSportName(sportId), count }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /**
