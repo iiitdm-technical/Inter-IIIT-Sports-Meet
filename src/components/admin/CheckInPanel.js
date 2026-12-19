@@ -24,6 +24,7 @@ import {
   computeSportOptions,
   applyStatusUpdates,
 } from "@/lib/admin/checkin-search";
+import { VERIFY_IIITS } from "@/lib/admin/verify-config";
 
 const CACHE_KEY = "interiiit_checkin_roster_v1";
 const PREF_AUTOCLEAR_KEY = "interiiit_checkin_autoclear_v1";
@@ -682,6 +683,41 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
     : null;
 
   const isDisplayedBusy = displayedStudent ? busyIds.has(displayedStudent.id) : false;
+  const verifyEnabled = Boolean(displayedStudent && VERIFY_IIITS.includes(displayedStudent.iiitCode));
+  const verifyStats = VERIFY_IIITS.map((code) => {
+    const list = roster.filter((s) => s.iiitCode === code && s.checkedIn);
+    return { code, name: list[0]?.iiitName || code, checkedIn: list.length, verified: list.filter((s) => s.verifiedAt).length };
+  });
+
+  // Second in-person identity check (does not change check-in or the ID card).
+  const performVerify = async (student, verified) => {
+    if (!student || busyIds.has(student.id)) return;
+    const optimistic = { id: student.id, checkedIn: student.checkedIn, checkedInAt: student.checkedInAt, checkedInBy: student.checkedInBy,
+      verifiedAt: verified ? new Date().toISOString() : null, verifiedBy: verified ? currentUser?.username || "desk" : null };
+    const previous = { id: student.id, checkedIn: student.checkedIn, checkedInAt: student.checkedInAt, checkedInBy: student.checkedInBy,
+      verifiedAt: student.verifiedAt ?? null, verifiedBy: student.verifiedBy ?? null };
+    setBusyIds((prev) => new Set(prev).add(student.id));
+    setRoster((prev) => applyStatusUpdates(prev, [optimistic]));
+    try {
+      const res = await fetch(`/api/admin/students/${student.id}/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ verified }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data) throw new Error(payload?.error || "Could not save verification");
+      setRoster((prev) => applyStatusUpdates(prev, [{ ...optimistic, verifiedAt: payload.data.verifiedAt, verifiedBy: payload.data.verifiedBy }]));
+    } catch (err) {
+      setRoster((prev) => applyStatusUpdates(prev, [previous]));
+      alert(`${student.studentName}: ${err.message}`);
+    } finally {
+      setBusyIds((prev) => {
+        const next = new Set(prev);
+        next.delete(student.id);
+        return next;
+      });
+    }
+  };
 
   if (loadingRoster) {
     return (
@@ -1321,6 +1357,36 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
                         </p>
                       </div>
 
+                      {verifyEnabled ? (
+                        displayedStudent.verifiedAt ? (
+                          <div className="rounded-control border border-blue-200 bg-blue-50 px-3.5 py-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 text-sm font-bold text-blue-800">
+                                <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Verified in person</span>
+                              </div>
+                              <button type="button" disabled={isDisplayedBusy} onClick={() => performVerify(displayedStudent, false)} className="text-xs font-semibold text-blue-800 underline">
+                                Undo
+                              </button>
+                            </div>
+                            <p className="mt-1 text-xs font-medium text-ink-soft">
+                              {formatTimestamp(displayedStudent.verifiedAt)}
+                              {displayedStudent.verifiedBy ? ` · by ${displayedStudent.verifiedBy}` : ""}
+                            </p>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isDisplayedBusy}
+                            onClick={() => performVerify(displayedStudent, true)}
+                            className="btn w-full justify-center gap-2 border-blue-600 bg-blue-600 py-3 text-base text-white hover:bg-blue-700"
+                          >
+                            <UserCheck className="h-5 w-5" aria-hidden="true" />
+                            <span>{isDisplayedBusy ? "Saving…" : "Verify (college ID & face checked)"}</span>
+                          </button>
+                        )
+                      ) : null}
+
                       {confirmRemoveId === displayedStudent.id ? (
                         <div className="rounded-control border border-red-200 bg-red-50 p-3">
                           <p className="text-xs font-semibold text-red-900">
@@ -1362,6 +1428,19 @@ export default function CheckInPanel({ currentUser, onCheckInSuccess, focus = nu
               </div>
             )}
           </div>
+
+          {/* In-person verification progress (colleges with the Verify step) */}
+          {verifyStats.map((v) => (
+            <div key={v.code} className="card flex items-center justify-between gap-3 border-blue-200 bg-blue-50 px-4 py-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-blue-900">
+                <UserCheck className="h-4 w-4" aria-hidden="true" />
+                <span>{v.name}: verified in person</span>
+              </div>
+              <span className="font-mono text-sm font-bold text-blue-900">
+                {v.verified} / {v.checkedIn}
+              </span>
+            </div>
+          ))}
 
           {/* Recent Desk Activity */}
           <div className="card overflow-hidden">

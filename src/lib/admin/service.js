@@ -529,6 +529,8 @@ export async function getCheckInRoster() {
         checkedIn: students.checkedIn,
         checkedInAt: students.checkedInAt,
         checkedInBy: students.checkedInBy,
+        verifiedAt: students.verifiedAt,
+        verifiedBy: students.verifiedBy,
       })
       .from(students)
       .innerJoin(registrations, eq(students.registrationId, registrations.id))
@@ -589,6 +591,8 @@ export async function getCheckInStatusDelta(sinceDate) {
       checkedIn: students.checkedIn,
       checkedInAt: students.checkedInAt,
       checkedInBy: students.checkedInBy,
+      verifiedAt: students.verifiedAt,
+      verifiedBy: students.verifiedBy,
     })
     .from(students)
     .innerJoin(registrations, eq(students.registrationId, registrations.id))

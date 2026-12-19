@@ -249,16 +249,23 @@ export function applyStatusUpdates(students, updates) {
     const nextChecked = Boolean(update.checkedIn);
     const nextAt = update.checkedInAt || null;
     const nextBy = update.checkedInBy || null;
+    const hasVerify = "verifiedAt" in update || "verifiedBy" in update;
+    const nextVAt = hasVerify ? update.verifiedAt || null : student.verifiedAt ?? null;
+    const nextVBy = hasVerify ? update.verifiedBy || null : student.verifiedBy ?? null;
     if (
       student.checkedIn === nextChecked &&
       student.checkedInAt === nextAt &&
-      student.checkedInBy === nextBy
+      student.checkedInBy === nextBy &&
+      (student.verifiedAt ?? null) === nextVAt &&
+      (student.verifiedBy ?? null) === nextVBy
     ) {
       return student;
     }
     changed = true;
     return {
       ...student,
+      verifiedAt: nextVAt,
+      verifiedBy: nextVBy,
       checkedIn: nextChecked,
       checkedInAt: nextAt,
       checkedInBy: nextBy,

@@ -104,6 +104,9 @@ export const students = mysqlTable("students", {
   checkedIn: boolean("checked_in").default(false).notNull(),
   checkedInAt: utcDateTime("checked_in_at"),
   checkedInBy: varchar("checked_in_by", { length: 64 }),
+  // Second, in-person identity re-check (separate from check-in / ID card issue).
+  verifiedAt: utcDateTime("verified_at"),
+  verifiedBy: varchar("verified_by", { length: 64 }),
   createdAt: currentUtcDateTime("created_at").notNull(),
   updatedAt: currentUtcDateTime("updated_at").notNull(),
 }, (table) => [
