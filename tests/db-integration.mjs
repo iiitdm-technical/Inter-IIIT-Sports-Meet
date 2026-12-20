@@ -36,7 +36,7 @@ const { getDb, getPool } = await import("../src/db/index.js");
 const { registrations, users, students, studentEventParticipations, registrationDrafts, paymentTransactions, auditLog, sessions } = await import("../src/db/schema.js");
 const { eq, sql } = await import("drizzle-orm");
 const { hit, peek, reset } = await import("../src/lib/security/rate-limit.js");
-const { verifyPayment, getAdminFilteredEntries } = await import("../src/lib/admin/service.js");
+const { verifyPayment, getAdminFilteredEntries, deleteStudentMember } = await import("../src/lib/admin/service.js");
 
 const IIIT = `test-${randomUUID().slice(0, 8)}`;
 const db = getDb();
@@ -204,6 +204,28 @@ try {
     assert.equal((await peek(IIIT, rule)).count, 0);
     assert.equal((await hit(IIIT, rule)).count, 1);
     await reset(IIIT);
+  });
+
+  await step("deletes a member with their entries, updates counts and keeps the last member", async () => {
+    const [reg] = await db.select().from(registrations).where(eq(registrations.iiitCode, IIIT));
+    const roster = await db.select().from(students).where(eq(students.registrationId, reg.id));
+    assert.equal(roster.length, 2);
+    const [target, kept] = roster;
+    const result = await deleteStudentMember(target.id);
+    assert.equal(result.student.rollNumber, target.rollNumber);
+    assert.ok(result.student.events.length > 0);
+    assert.deepEqual(result.registrationCounts, { totalStudentsCount: 1, boysCount: 1, girlsCount: 0 });
+
+    const left = await db.select().from(students).where(eq(students.registrationId, reg.id));
+    assert.deepEqual(left.map((s) => s.id), [kept.id]);
+    assert.deepEqual(await db.select().from(studentEventParticipations).where(eq(studentEventParticipations.studentId, target.id)), []);
+    const [after] = await db.select().from(registrations).where(eq(registrations.id, reg.id));
+    assert.deepEqual([after.totalStudentsCount, after.boysCount, after.girlsCount], [1, 1, 0]);
+    const [payment] = await db.select().from(paymentTransactions).where(eq(paymentTransactions.registrationId, reg.id));
+    assert.equal(payment.uniqueStudentCount, 2);
+
+    await assert.rejects(deleteStudentMember(target.id), (error) => error.statusCode === 404);
+    await assert.rejects(deleteStudentMember(kept.id), (error) => error.statusCode === 400);
   });
 } finally {
   await reset(IIIT);

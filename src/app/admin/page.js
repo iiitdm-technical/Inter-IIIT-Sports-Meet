@@ -911,6 +911,7 @@ export default function AdminDashboardPage() {
         {(!isCheckInOnly || isDeskEditor) && activeTab === "edit-members" && (
           <EditMembersPanel
             institutes={registrationsOverview}
+            canDelete={currentUser?.role === "admin"}
             focus={memberFocus}
             onFocusChange={setMemberFocus}
             onMemberUpdated={() => {

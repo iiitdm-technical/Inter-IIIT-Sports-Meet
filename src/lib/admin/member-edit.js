@@ -673,3 +673,49 @@ export function validateNewMember({
     normalizedEvents,
   };
 }
+
+/** Relay teams left short of runners by a roster, as rule-check messages. */
+function underfilledRelays(students, participations) {
+  const rollById = new Map(students.map((s) => [s.id, normalizeRoll(s.rollNumber)]));
+  const { errors } = validateRegistrationRules({
+    students: students.map((s) => ({
+      rollNumber: normalizeRoll(s.rollNumber),
+      name: normalizeName(s.name),
+      gender: s.gender,
+    })),
+    entries: participations.map((p) => ({
+      sportId: String(p.sportId).toLowerCase(),
+      eventId: String(p.eventId).toLowerCase(),
+      gender: p.eventGender || p.gender,
+      rollNumber: rollById.get(p.studentId),
+      isReserve: Boolean(p.isReserve),
+    })),
+  });
+  return errors.filter((msg) => UNDERFILLED_RELAY_PATTERN.test(msg));
+}
+
+/**
+ * Checks removing a member from an IIIT's locked roster. Removing someone can
+ * never break a maximum, so only the last member is refused (the registration
+ * would be left empty). Relays this removal leaves short are warnings.
+ */
+export function validateMemberRemoval({ students, participations, targetStudentId }) {
+  if (!students.some((s) => s.id === targetStudentId)) {
+    return { isValid: false, errors: ["Student not found in this IIIT roster."], warnings: [] };
+  }
+  if (students.length === 1) {
+    return {
+      isValid: false,
+      errors: ["This is the only member of this IIIT, so they cannot be deleted. Reopen the registration instead."],
+      warnings: [],
+    };
+  }
+  const before = new Set(underfilledRelays(students, participations));
+  const warnings = underfilledRelays(
+    students.filter((s) => s.id !== targetStudentId),
+    participations.filter((p) => p.studentId !== targetStudentId)
+  )
+    .filter((msg) => !before.has(msg))
+    .map((msg) => `${msg} Add another runner from this IIIT to complete the relay team.`);
+  return { isValid: true, errors: [], warnings };
+}

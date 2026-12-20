@@ -6,6 +6,7 @@ import {
   evaluateSlotAvailability,
   getEditableSportsCatalog,
   validateMemberEdit,
+  validateMemberRemoval,
   validateNewMember,
 } from "../src/lib/admin/member-edit.js";
 
@@ -338,4 +339,29 @@ test("an invalid gender value is refused", () => {
     nextEvents: [{ sportId: "table_tennis", eventId: "team", eventGender: "M", isReserve: false }],
   });
   assert.equal(result.isValid, false);
+});
+
+test("a member can be removed from a roster", () => {
+  const { students, participations } = sampleRoster();
+  const result = validateMemberRemoval({ students, participations, targetStudentId: 1 });
+  assert.equal(result.isValid, true, result.errors.join("; "));
+});
+
+test("the last member of an IIIT and unknown members cannot be removed", () => {
+  const students = [{ id: 1, rollNumber: "R1", name: "A", gender: "M" }];
+  const only = validateMemberRemoval({ students, participations: [], targetStudentId: 1 });
+  assert.equal(only.isValid, false);
+  assert.match(only.errors[0], /only member/i);
+  assert.equal(validateMemberRemoval({ students, participations: [], targetStudentId: 9 }).isValid, false);
+});
+
+test("removing a relay runner warns that the relay is short", () => {
+  const students = [1, 2, 3, 4].map((id) => ({ id, rollNumber: `R${id}`, name: `RUNNER ${id}`, gender: "M" }));
+  const participations = students.map((s) => ({
+    studentId: s.id, sportId: "athletics", eventId: "4x100m_relay", gender: "M", isReserve: false,
+  }));
+  const result = validateMemberRemoval({ students, participations, targetStudentId: 1 });
+  assert.equal(result.isValid, true);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /needs all 4 runners/i);
 });

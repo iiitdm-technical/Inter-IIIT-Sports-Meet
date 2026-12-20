@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Search, RefreshCw, Plus, Trash2, CheckCircle2, AlertTriangle, UserPen, UserPlus, ShieldAlert, UserCheck } from "lucide-react";
 import { GLOBAL_RULES } from "@/lib/sports/config";
 import { getSportName, getEventName, getCategoryLabel } from "@/lib/registration/labels";
+import useModalFocus from "@/components/useModalFocus";
 import { normalizeName, normalizeRoll } from "@/lib/registration/identity";
 import {
   buildRosterOccupancy,
@@ -22,7 +23,7 @@ function sameEventsList(a, b) {
   return b.every((item) => setA.has(eventKey(item)));
 }
 
-export default function EditMembersPanel({ institutes = [], onMemberUpdated, focus = null, onFocusChange }) {
+export default function EditMembersPanel({ institutes = [], canDelete = false, onMemberUpdated, focus = null, onFocusChange }) {
   const lockedInstitutes = useMemo(
     () =>
       institutes
@@ -624,6 +625,47 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
     }
   };
 
+  // Delete a player (admins only). Waits for the server: it cannot be undone.
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const closeDelete = () => {
+    if (!deleteBusy) setDeleteTarget(null);
+  };
+  const deletePanelRef = useModalFocus(Boolean(deleteTarget), closeDelete);
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleteBusy) return;
+    const target = deleteTarget;
+    setDeleteBusy(true);
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/admin/students/${target.id}`, { method: "DELETE" });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data) {
+        setDeleteError(payload?.error || "Could not delete member");
+        return;
+      }
+      const index = members.findIndex((m) => m.id === target.id);
+      const remaining = members.filter((m) => m.id !== target.id);
+      setMembers((prev) => prev.filter((m) => m.id !== target.id));
+      setRegistrationInfo((prev) =>
+        prev ? { ...prev, totalStudentsCount: payload.data.registrationCounts.totalStudentsCount } : prev
+      );
+      const next = remaining[Math.min(index, remaining.length - 1)];
+      if (next) selectMember(next);
+      else setSelectedId(null);
+      setSaveSuccess(`Deleted ${target.studentName} (${target.rollNumber}) from the registration.`);
+      setSaveWarnings(payload.data.warnings || []);
+      setDeleteTarget(null);
+      if (onMemberUpdated) onMemberUpdated();
+    } catch {
+      setDeleteError("Network error while deleting. Refresh the roster to check before trying again.");
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   const normalSportsCatalog = sportsCatalog.filter((s) => !s.isExemptFromSportLimit);
   const exemptSportsCatalog = sportsCatalog.filter((s) => s.isExemptFromSportLimit);
 
@@ -978,6 +1020,19 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
                         </p>
                       )}
                     </div>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleteError("");
+                          setDeleteTarget(selectedMember);
+                        }}
+                        className="btn btn-sm border-red-300 text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Delete Player</span>
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -1328,6 +1383,32 @@ export default function EditMembersPanel({ institutes = [], onMemberUpdated, foc
               </div>
             </form>
           )}
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/75 p-4 backdrop-blur-[2px]" onClick={(event) => { if (event.target === event.currentTarget) closeDelete(); }}>
+          <div ref={deletePanelRef} role="dialog" aria-modal="true" aria-labelledby="delete-member-title" tabIndex={-1} className="w-full max-w-lg rounded-card border border-line bg-paper p-6 shadow-lift outline-none">
+            <p className="eyebrow">Roster correction</p>
+            <h2 id="delete-member-title" className="heading-section mt-1 text-[2rem]">Delete {deleteTarget.studentName}?</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              <span className="font-mono font-semibold text-ink">{deleteTarget.rollNumber}</span> · {deleteTarget.iiitName}
+            </p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
+              <li>
+                The player and their {(deleteTarget.events || []).length} event {(deleteTarget.events || []).length === 1 ? "entry" : "entries"} are removed from the registration. This cannot be undone.
+              </li>
+              {deleteTarget.checkedIn && (
+                <li className="font-semibold text-amber-800">This player has already checked in. Their check-in record is deleted too.</li>
+              )}
+              <li>Submitted payment records and amounts are not changed.</li>
+            </ul>
+            {deleteError && <p role="alert" className="mt-4 rounded-control border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{deleteError}</p>}
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" data-autofocus onClick={closeDelete} disabled={deleteBusy} className="btn btn-outline">Cancel</button>
+              <button type="button" onClick={confirmDelete} disabled={deleteBusy} className="btn bg-red-700 text-white hover:bg-red-800">{deleteBusy ? "Deleting…" : "Delete player"}</button>
+            </div>
+          </div>
         </div>
       )}
     </section>

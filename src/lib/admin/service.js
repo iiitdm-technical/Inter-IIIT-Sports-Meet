@@ -5,7 +5,7 @@ import { describeEarlierPayment, earlierPaymentFrom, listEarlierPayments } from 
 import { getSlotKey } from "../registration/client-utils.js";
 import { deleteProof, listProofs } from "../storage/index.js";
 import { getStorageSummary } from "../storage/usage.js";
-import { buildRosterOccupancy, validateMemberEdit, validateNewMember } from "./member-edit.js";
+import { buildRosterOccupancy, validateMemberEdit, validateMemberRemoval, validateNewMember } from "./member-edit.js";
 
 function affectedRows(result) {
   return Number(result?.[0]?.affectedRows ?? result?.affectedRows ?? 0);
@@ -1170,6 +1170,107 @@ export async function createStudentMember(iiitCode, { name, rollNumber, gender, 
       },
       warnings: validation.warnings,
       occupancy,
+    };
+  });
+}
+
+/**
+ * Permanently removes one student and their event entries from an IIIT's
+ * locked registration, keeping the registration headcount columns in sync.
+ * Payment records are left as they were submitted.
+ */
+export async function deleteStudentMember(studentId) {
+  const db = getDb();
+
+  return db.transaction(async (tx) => {
+    const [found] = await tx
+      .select({ registrationId: students.registrationId })
+      .from(students)
+      .where(eq(students.id, studentId))
+      .limit(1);
+
+    if (!found) {
+      const error = new Error("Student not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const [registration] = await tx
+      .select({ id: registrations.id, iiitCode: registrations.iiitCode, iiitName: registrations.iiitName })
+      .from(registrations)
+      .where(and(eq(registrations.id, found.registrationId), inArray(registrations.status, ["payment_pending", "submitted"])))
+      .limit(1)
+      .for("update");
+
+    if (!registration) {
+      const error = new Error("This student's registration is no longer locked");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const rosterStudents = await tx.select().from(students).where(eq(students.registrationId, registration.id));
+    const rosterParticipations = await tx
+      .select()
+      .from(studentEventParticipations)
+      .where(eq(studentEventParticipations.registrationId, registration.id));
+
+    const validation = validateMemberRemoval({
+      students: rosterStudents,
+      participations: rosterParticipations,
+      targetStudentId: studentId,
+    });
+    if (!validation.isValid) {
+      const error = new Error(validation.errors[0]);
+      error.statusCode = 400;
+      error.details = validation.errors;
+      throw error;
+    }
+
+    // Event entries go with the student (ON DELETE CASCADE).
+    const [deleteResult] = await tx.delete(students).where(eq(students.id, studentId));
+    if (deleteResult.affectedRows !== 1) {
+      const error = new Error("Student not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const target = rosterStudents.find((s) => s.id === studentId);
+    const remaining = rosterStudents.filter((s) => s.id !== studentId);
+    const boysCount = remaining.filter((s) => s.gender === "M").length;
+    const registrationCounts = {
+      totalStudentsCount: remaining.length,
+      boysCount,
+      girlsCount: remaining.length - boysCount,
+    };
+    await tx
+      .update(registrations)
+      .set({ ...registrationCounts, updatedAt: new Date() })
+      .where(eq(registrations.id, registration.id));
+
+    return {
+      student: {
+        id: target.id,
+        iiitCode: registration.iiitCode,
+        iiitName: registration.iiitName,
+        rollNumber: target.rollNumber,
+        studentName: target.name,
+        studentGender: target.gender,
+        checkedIn: Boolean(target.checkedIn),
+        checkedInAt: target.checkedInAt || null,
+        checkedInBy: target.checkedInBy || null,
+        verifiedAt: target.verifiedAt || null,
+        verifiedBy: target.verifiedBy || null,
+        events: rosterParticipations
+          .filter((p) => p.studentId === studentId)
+          .map((p) => ({
+            sportId: p.sportId,
+            eventId: p.eventId,
+            eventGender: p.gender,
+            isReserve: Boolean(p.isReserve),
+          })),
+      },
+      registrationCounts,
+      warnings: validation.warnings,
     };
   });
 }

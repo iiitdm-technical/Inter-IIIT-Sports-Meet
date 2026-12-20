@@ -6,7 +6,7 @@ import { assertCanEditMembers } from "@/lib/auth/member-editors";
 import { LIMITS, enforce } from "@/lib/security/rate-limit";
 import { audit } from "@/lib/security/audit";
 import { getClientIp } from "@/lib/security/request";
-import { updateStudentMember } from "@/lib/admin/service";
+import { deleteStudentMember, updateStudentMember } from "@/lib/admin/service";
 
 export const runtime = "nodejs";
 
@@ -81,5 +81,40 @@ export async function PATCH(request, context) {
   } catch (error) {
     console.error("Admin update member failed:", error);
     return errorResponse(error, "Could not update member");
+  }
+}
+
+/** Delete a player from their IIIT's registration. Admins only, not desk accounts. */
+export async function DELETE(request, context) {
+  try {
+    const admin = await requireAuth(["admin"]);
+    await enforce(`admin_member_delete:${admin.userId}`, LIMITS.adminWrite);
+
+    const { id } = await context.params;
+    const studentId = Number(id);
+    if (!Number.isInteger(studentId) || studentId <= 0) {
+      return NextResponse.json({ error: "Invalid student ID" }, { status: 400 });
+    }
+
+    const result = await deleteStudentMember(studentId);
+
+    // The row is gone, so the log keeps everything needed to add them back.
+    await audit({
+      actor: admin.username,
+      role: admin.role,
+      action: "student_member_deleted",
+      target: `${result.student.iiitCode}:${result.student.rollNumber}`,
+      ip: await getClientIp(),
+      details: {
+        before: result.student,
+        registrationCounts: result.registrationCounts,
+        warnings: result.warnings,
+      },
+    });
+
+    return NextResponse.json({ success: true, data: result });
+  } catch (error) {
+    console.error("Admin delete member failed:", error);
+    return errorResponse(error, "Could not delete member");
   }
 }
