@@ -6,9 +6,9 @@ const routes = [
   "/contact",
   "/events",
   "/gallery",
-  "/live",
   "/location",
   "/register",
+  "/results",
   "/team",
 ];
 

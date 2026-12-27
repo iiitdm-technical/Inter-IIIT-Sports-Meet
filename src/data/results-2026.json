@@ -1,0 +1,4605 @@
+{
+ "snapshotAt": "2026-12-27",
+ "source": "https://livescoreinteriiit.iiitdm.ac.in (final standings after the meet)",
+ "championship": {
+  "overall": [
+   {
+    "rank": 1,
+    "iiitCode": "iiitdm-kancheepuram",
+    "iiitName": "IIITDM Kancheepuram",
+    "points": 201,
+    "first": 9,
+    "second": 7,
+    "third": 3,
+    "fourth": 2,
+    "teamFirsts": 6,
+    "gold": 29,
+    "silver": 20,
+    "bronze": 10,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 1,
+      "points": 20,
+      "detail": "52 event pts"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 1,
+      "points": 20,
+      "detail": "64 event pts"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 2,
+      "points": 12,
+      "detail": "38 event pts"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Jabalpur 0–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 11–9 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kurnool 9–11 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 2–0 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "11 event pts"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Raichur 1–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kurnool 0–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITM Gwalior 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 43–48 IIIT Raichur"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Jabalpur 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Chess",
+      "gender": "mixed",
+      "position": 2,
+      "points": 6,
+      "detail": "3 event pts"
+     },
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 0–1 IIIT Kottayam"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 6–11 IIIT Dharwad"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Free Style Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 5,
+      "detail": "1st place · mixed relay event points"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Medley Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 5,
+      "detail": "1st place · mixed relay event points"
+     },
+     {
+      "sportName": "Athletics · 4x100 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 5,
+      "detail": "1st place · mixed relay event points"
+     },
+     {
+      "sportName": "Athletics · 4x400 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 5,
+      "detail": "1st place · mixed relay event points"
+     },
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 73–98 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "Finished 3rd in the pool"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 1–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 4,
+      "points": 4,
+      "detail": "8 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kancheepuram 50–54 IIIT Raichur"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 2,
+    "iiitCode": "iiit-dharwad",
+    "iiitName": "IIIT Dharwad",
+    "points": 84,
+    "first": 4,
+    "second": 3,
+    "third": 2,
+    "fourth": 3,
+    "teamFirsts": 4,
+    "gold": 9,
+    "silver": 6,
+    "bronze": 8,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 2,
+      "points": 12,
+      "detail": "20 event pts"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Finished 1st in the pool"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 6–11 IIIT Dharwad"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Dharwad 47–40 IIITM Gwalior"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Dharwad 3–2 IIIT Surat"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 3,
+      "points": 8,
+      "detail": "24 event pts"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Dharwad 29–35 IIIT Pune"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Sri City 2–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Una 70–82 IIIT Dharwad"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Dharwad 0–2 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "5 event pts"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Sri City 3–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 3,
+    "iiitCode": "iiit-pune",
+    "iiitName": "IIIT Pune",
+    "points": 81,
+    "first": 3,
+    "second": 2,
+    "third": 2,
+    "fourth": 2,
+    "teamFirsts": 2,
+    "gold": 5,
+    "silver": 10,
+    "bronze": 6,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 1,
+      "points": 20,
+      "detail": "18 event pts"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Dharwad 29–35 IIIT Pune"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Pune 53–30 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 3,
+      "points": 8,
+      "detail": "11 event pts"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Finished 2nd in the pool"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Surat 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "5 event pts"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Free Style Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 3,
+      "detail": "2nd place · mixed relay event points"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Medley Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 3,
+      "detail": "2nd place · mixed relay event points"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Pune 0–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Athletics · 4x100 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 1,
+      "detail": "4th place · mixed relay event points"
+     },
+     {
+      "sportName": "Athletics · 4x400 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 1,
+      "detail": "4th place · mixed relay event points"
+     }
+    ]
+   },
+   {
+    "rank": 4,
+    "iiitCode": "iiitdm-jabalpur",
+    "iiitName": "IIITDM Jabalpur",
+    "points": 81,
+    "first": 2,
+    "second": 3,
+    "third": 2,
+    "fourth": 2,
+    "teamFirsts": 1,
+    "gold": 8,
+    "silver": 11,
+    "bronze": 12,
+    "breakdown": [
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 1,
+      "points": 20,
+      "detail": "43 event pts"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Jabalpur 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 3,
+      "points": 8,
+      "detail": "14 event pts"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Jabalpur 0–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 2–0 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "10 event pts"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 12–36 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 4,
+      "points": 4,
+      "detail": "10 event pts"
+     },
+     {
+      "sportName": "Athletics · 4x100 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 3,
+      "detail": "2nd place · mixed relay event points"
+     },
+     {
+      "sportName": "Athletics · 4x400 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 3,
+      "detail": "2nd place · mixed relay event points"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 43–30 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Free Style Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 2,
+      "detail": "3rd place · mixed relay event points"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Medley Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 2,
+      "detail": "3rd place · mixed relay event points"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 5,
+    "iiitCode": "iiitdm-kurnool",
+    "iiitName": "IIITDM Kurnool",
+    "points": 73,
+    "first": 0,
+    "second": 4,
+    "third": 8,
+    "fourth": 6,
+    "teamFirsts": 0,
+    "gold": 2,
+    "silver": 6,
+    "bronze": 11,
+    "breakdown": [
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Pune 53–30 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 11–9 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kurnool 9–11 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kurnool 0–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Dharwad 0–2 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–1 IIIT Raichur"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 7–5 IIITM Gwalior"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 43–30 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIITM Gwalior"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "6 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 12–36 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 73–98 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "Finished 4th in the pool"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "5 event pts"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 1–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 6,
+    "iiitCode": "iiitm-gwalior",
+    "iiitName": "IIITM Gwalior",
+    "points": 44,
+    "first": 2,
+    "second": 1,
+    "third": 2,
+    "fourth": 3,
+    "teamFirsts": 2,
+    "gold": 8,
+    "silver": 3,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITM Gwalior 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Bhagalpur 96–99 IIITM Gwalior"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Dharwad 47–40 IIITM Gwalior"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Kota 4–15 IIITM Gwalior"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITM Gwalior 3–0 IIIT Vadodara"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 4,
+      "points": 4,
+      "detail": "15 event pts"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 7–5 IIITM Gwalior"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIITM Gwalior"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 7,
+    "iiitCode": "iiit-surat",
+    "iiitName": "IIIT Surat",
+    "points": 33,
+    "first": 1,
+    "second": 2,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 1,
+    "gold": 3,
+    "silver": 2,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 2,
+      "points": 12,
+      "detail": "15 event pts"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Surat 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Dharwad 3–2 IIIT Surat"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 8,
+    "iiitCode": "iiit-nagpur",
+    "iiitName": "IIIT Nagpur",
+    "points": 31,
+    "first": 1,
+    "second": 0,
+    "third": 2,
+    "fourth": 1,
+    "teamFirsts": 1,
+    "gold": 5,
+    "silver": 3,
+    "bronze": 2,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Guwahati 0–3 IIIT Nagpur"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 3,
+      "points": 8,
+      "detail": "15 event pts"
+     },
+     {
+      "sportName": "Chess",
+      "gender": "mixed",
+      "position": 3,
+      "points": 4,
+      "detail": "2 event pts"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 4,
+      "points": 4,
+      "detail": "17 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 9,
+    "iiitCode": "iiit-raichur",
+    "iiitName": "IIIT Raichur",
+    "points": 29,
+    "first": 1,
+    "second": 1,
+    "third": 1,
+    "fourth": 2,
+    "teamFirsts": 1,
+    "gold": 1,
+    "silver": 3,
+    "bronze": 4,
+    "breakdown": [
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 43–48 IIIT Raichur"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Raichur 1–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kancheepuram 50–54 IIIT Raichur"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–1 IIIT Raichur"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Raichur 5–10 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 10,
+    "iiitCode": "iiit-sri-city",
+    "iiitName": "IIIT Sri City",
+    "points": 18,
+    "first": 1,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 1,
+    "gold": 1,
+    "silver": 0,
+    "bronze": 2,
+    "breakdown": [
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Sri City 2–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Sri City 3–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Chess",
+      "gender": "mixed",
+      "position": 4,
+      "points": 2,
+      "detail": "1 event pt"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 11,
+    "iiitCode": "iiit-una",
+    "iiitName": "IIIT Una",
+    "points": 18,
+    "first": 1,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 1,
+    "silver": 6,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "11 event pts"
+     },
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Allahabad 0–2 IIIT Una"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Una 70–82 IIIT Dharwad"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 12,
+    "iiitCode": "iiit-allahabad",
+    "iiitName": "IIIT Allahabad",
+    "points": 18,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 3,
+    "silver": 1,
+    "bronze": 6,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 2,
+      "points": 12,
+      "detail": "16 event pts"
+     },
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Allahabad 0–2 IIIT Una"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Free Style Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 1,
+      "detail": "4th place · mixed relay event points"
+     },
+     {
+      "sportName": "Aquatics · 4x50 M Mixed Medley Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 1,
+      "detail": "4th place · mixed relay event points"
+     }
+    ]
+   },
+   {
+    "rank": 13,
+    "iiitCode": "iiit-kottayam",
+    "iiitName": "IIIT Kottayam",
+    "points": 16,
+    "first": 1,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 1,
+    "gold": 2,
+    "silver": 0,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 0–1 IIIT Kottayam"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "7 event pts"
+     }
+    ]
+   },
+   {
+    "rank": 14,
+    "iiitCode": "iiit-ranchi",
+    "iiitName": "IIIT Ranchi",
+    "points": 12,
+    "first": 1,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 1,
+    "silver": 1,
+    "bronze": 2,
+    "breakdown": [
+     {
+      "sportName": "Chess",
+      "gender": "mixed",
+      "position": 1,
+      "points": 10,
+      "detail": "5 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 15,
+    "iiitCode": "iiit-bhopal",
+    "iiitName": "IIIT Bhopal",
+    "points": 11,
+    "first": 0,
+    "second": 0,
+    "third": 2,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Pune 0–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 16,
+    "iiitCode": "iiit-tiruchirappalli",
+    "iiitName": "IIIT Tiruchirappalli",
+    "points": 10,
+    "first": 0,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 5,
+    "breakdown": [
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Raichur 5–10 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Athletics · 4x100 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 2,
+      "detail": "3rd place · mixed relay event points"
+     },
+     {
+      "sportName": "Athletics · 4x400 M Mixed Relay",
+      "gender": "mixed",
+      "position": null,
+      "points": 2,
+      "detail": "3rd place · mixed relay event points"
+     }
+    ]
+   },
+   {
+    "rank": 17,
+    "iiitCode": "iiit-bhagalpur",
+    "iiitName": "IIIT Bhagalpur",
+    "points": 6,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 1,
+    "silver": 1,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Bhagalpur 96–99 IIITM Gwalior"
+     }
+    ]
+   },
+   {
+    "rank": 18,
+    "iiitCode": "iiit-guwahati",
+    "iiitName": "IIIT Guwahati",
+    "points": 6,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Guwahati 0–3 IIIT Nagpur"
+     }
+    ]
+   },
+   {
+    "rank": 19,
+    "iiitCode": "iiit-kota",
+    "iiitName": "IIIT Kota",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Kota 4–15 IIITM Gwalior"
+     }
+    ]
+   },
+   {
+    "rank": 20,
+    "iiitCode": "iiit-vadodara",
+    "iiitName": "IIIT Vadodara",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITM Gwalior 3–0 IIIT Vadodara"
+     }
+    ]
+   },
+   {
+    "rank": 21,
+    "iiitCode": "iiit-manipur",
+    "iiitName": "IIIT Manipur",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   }
+  ],
+  "men": [
+   {
+    "rank": 1,
+    "iiitCode": "iiitdm-kancheepuram",
+    "iiitName": "IIITDM Kancheepuram",
+    "points": 86,
+    "first": 4,
+    "second": 4,
+    "third": 1,
+    "fourth": 0,
+    "teamFirsts": 3,
+    "gold": 13,
+    "silver": 9,
+    "bronze": 6,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 1,
+      "points": 20,
+      "detail": "52 event pts"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 2,
+      "points": 12,
+      "detail": "38 event pts"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Jabalpur 0–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kurnool 9–11 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kurnool 0–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 43–48 IIIT Raichur"
+     },
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 0–1 IIIT Kottayam"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 6–11 IIIT Dharwad"
+     },
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 73–98 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 2,
+    "iiitCode": "iiit-dharwad",
+    "iiitName": "IIIT Dharwad",
+    "points": 64,
+    "first": 3,
+    "second": 2,
+    "third": 2,
+    "fourth": 1,
+    "teamFirsts": 3,
+    "gold": 7,
+    "silver": 5,
+    "bronze": 7,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 2,
+      "points": 12,
+      "detail": "20 event pts"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 6–11 IIIT Dharwad"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Dharwad 47–40 IIITM Gwalior"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Dharwad 3–2 IIIT Surat"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 3,
+      "points": 8,
+      "detail": "24 event pts"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Sri City 2–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Una 70–82 IIIT Dharwad"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Sri City 3–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 3,
+    "iiitCode": "iiitdm-kurnool",
+    "iiitName": "IIITDM Kurnool",
+    "points": 36,
+    "first": 0,
+    "second": 2,
+    "third": 4,
+    "fourth": 3,
+    "teamFirsts": 0,
+    "gold": 2,
+    "silver": 3,
+    "bronze": 5,
+    "breakdown": [
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kurnool 9–11 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kurnool 0–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 7–5 IIITM Gwalior"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 43–30 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIITM Gwalior"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 73–98 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "5 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 4,
+    "iiitCode": "iiitdm-jabalpur",
+    "iiitName": "IIITDM Jabalpur",
+    "points": 30,
+    "first": 1,
+    "second": 1,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 4,
+    "silver": 4,
+    "bronze": 6,
+    "breakdown": [
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 1,
+      "points": 20,
+      "detail": "43 event pts"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Jabalpur 0–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 43–30 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 5,
+    "iiitCode": "iiitm-gwalior",
+    "iiitName": "IIITM Gwalior",
+    "points": 26,
+    "first": 1,
+    "second": 1,
+    "third": 0,
+    "fourth": 3,
+    "teamFirsts": 1,
+    "gold": 5,
+    "silver": 2,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Bhagalpur 96–99 IIITM Gwalior"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Dharwad 47–40 IIITM Gwalior"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 4,
+      "points": 4,
+      "detail": "15 event pts"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 7–5 IIITM Gwalior"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIITM Gwalior"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 6,
+    "iiitCode": "iiit-nagpur",
+    "iiitName": "IIIT Nagpur",
+    "points": 24,
+    "first": 1,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 1,
+    "gold": 5,
+    "silver": 2,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Guwahati 0–3 IIIT Nagpur"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "M",
+      "position": 3,
+      "points": 8,
+      "detail": "15 event pts"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "M",
+      "position": 4,
+      "points": 4,
+      "detail": "17 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 7,
+    "iiitCode": "iiit-una",
+    "iiitName": "IIIT Una",
+    "points": 18,
+    "first": 1,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 1,
+    "silver": 6,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "11 event pts"
+     },
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Allahabad 0–2 IIIT Una"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Una 70–82 IIIT Dharwad"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 8,
+    "iiitCode": "iiit-kottayam",
+    "iiitName": "IIIT Kottayam",
+    "points": 16,
+    "first": 1,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 1,
+    "gold": 2,
+    "silver": 0,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 0–1 IIIT Kottayam"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "7 event pts"
+     }
+    ]
+   },
+   {
+    "rank": 9,
+    "iiitCode": "iiit-sri-city",
+    "iiitName": "IIIT Sri City",
+    "points": 16,
+    "first": 1,
+    "second": 0,
+    "third": 1,
+    "fourth": 0,
+    "teamFirsts": 1,
+    "gold": 1,
+    "silver": 0,
+    "bronze": 2,
+    "breakdown": [
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Sri City 2–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Sri City 3–1 IIIT Dharwad"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 10,
+    "iiitCode": "iiit-raichur",
+    "iiitName": "IIIT Raichur",
+    "points": 14,
+    "first": 1,
+    "second": 0,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 1,
+    "gold": 1,
+    "silver": 1,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Basketball",
+      "gender": "M",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 43–48 IIIT Raichur"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Raichur 5–10 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 11,
+    "iiitCode": "iiit-surat",
+    "iiitName": "IIIT Surat",
+    "points": 8,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Dharwad 3–2 IIIT Surat"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 12,
+    "iiitCode": "iiit-bhopal",
+    "iiitName": "IIIT Bhopal",
+    "points": 8,
+    "first": 0,
+    "second": 0,
+    "third": 2,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Pune 0–3 IIIT Bhopal"
+     }
+    ]
+   },
+   {
+    "rank": 13,
+    "iiitCode": "iiit-pune",
+    "iiitName": "IIIT Pune",
+    "points": 8,
+    "first": 0,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 1,
+    "silver": 2,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Powerlifting",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "5 event pts"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Pune 0–3 IIIT Bhopal"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 14,
+    "iiitCode": "iiit-bhagalpur",
+    "iiitName": "IIIT Bhagalpur",
+    "points": 6,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 1,
+    "silver": 1,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Cricket",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Bhagalpur 96–99 IIITM Gwalior"
+     }
+    ]
+   },
+   {
+    "rank": 15,
+    "iiitCode": "iiit-guwahati",
+    "iiitName": "IIIT Guwahati",
+    "points": 6,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "M",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Guwahati 0–3 IIIT Nagpur"
+     }
+    ]
+   },
+   {
+    "rank": 16,
+    "iiitCode": "iiit-tiruchirappalli",
+    "iiitName": "IIIT Tiruchirappalli",
+    "points": 6,
+    "first": 0,
+    "second": 0,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Kho-Kho",
+      "gender": "M",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Raichur 5–10 IIIT Tiruchirappalli"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Tiruchirappalli"
+     }
+    ]
+   },
+   {
+    "rank": 17,
+    "iiitCode": "iiit-allahabad",
+    "iiitName": "IIIT Allahabad",
+    "points": 4,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 4,
+    "breakdown": [
+     {
+      "sportName": "Football",
+      "gender": "M",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Allahabad 0–2 IIIT Una"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 18,
+    "iiitCode": "iiit-ranchi",
+    "iiitName": "IIIT Ranchi",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 2,
+    "breakdown": [
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 19,
+    "iiitCode": "iiit-manipur",
+    "iiitName": "IIIT Manipur",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Tug of War",
+      "gender": "M",
+      "position": null,
+      "points": 2,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 0,
+    "iiitCode": "iiit-kota",
+    "iiitName": "IIIT Kota",
+    "points": 0,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 0,
+    "breakdown": []
+   }
+  ],
+  "women": [
+   {
+    "rank": 1,
+    "iiitCode": "iiitdm-kancheepuram",
+    "iiitName": "IIITDM Kancheepuram",
+    "points": 89,
+    "first": 5,
+    "second": 2,
+    "third": 2,
+    "fourth": 2,
+    "teamFirsts": 3,
+    "gold": 12,
+    "silver": 10,
+    "bronze": 4,
+    "breakdown": [
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 1,
+      "points": 20,
+      "detail": "64 event pts"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 11–9 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Kancheepuram 2–0 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "11 event pts"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Raichur 1–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITM Gwalior 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Jabalpur 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "Finished 3rd in the pool"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 1–2 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 4,
+      "points": 4,
+      "detail": "8 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kancheepuram 50–54 IIIT Raichur"
+     }
+    ]
+   },
+   {
+    "rank": 2,
+    "iiitCode": "iiit-pune",
+    "iiitName": "IIIT Pune",
+    "points": 65,
+    "first": 3,
+    "second": 2,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 2,
+    "gold": 4,
+    "silver": 6,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 1,
+      "points": 20,
+      "detail": "18 event pts"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Dharwad 29–35 IIIT Pune"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Pune 53–30 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 3,
+      "points": 8,
+      "detail": "11 event pts"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Finished 2nd in the pool"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Surat 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Pune"
+     }
+    ]
+   },
+   {
+    "rank": 3,
+    "iiitCode": "iiitdm-jabalpur",
+    "iiitName": "IIITDM Jabalpur",
+    "points": 41,
+    "first": 1,
+    "second": 2,
+    "third": 2,
+    "fourth": 1,
+    "teamFirsts": 1,
+    "gold": 4,
+    "silver": 5,
+    "bronze": 4,
+    "breakdown": [
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITDM Jabalpur 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 3,
+      "points": 8,
+      "detail": "14 event pts"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 2–0 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "10 event pts"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 12–36 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 4,
+      "points": 4,
+      "detail": "10 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 4,
+    "iiitCode": "iiitdm-kurnool",
+    "iiitName": "IIITDM Kurnool",
+    "points": 37,
+    "first": 0,
+    "second": 2,
+    "third": 4,
+    "fourth": 3,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 3,
+    "bronze": 6,
+    "breakdown": [
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Pune 53–30 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIITDM Kancheepuram 11–9 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Dharwad 0–2 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–1 IIIT Raichur"
+     },
+     {
+      "sportName": "Lawn Tennis",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kurnool 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "6 event pts"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 12–36 IIITDM Jabalpur"
+     },
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "Finished 4th in the pool"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 1–2 IIITDM Kancheepuram"
+     }
+    ]
+   },
+   {
+    "rank": 5,
+    "iiitCode": "iiit-surat",
+    "iiitName": "IIIT Surat",
+    "points": 25,
+    "first": 1,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 1,
+    "gold": 3,
+    "silver": 1,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Athletics",
+      "gender": "F",
+      "position": 2,
+      "points": 12,
+      "detail": "15 event pts"
+     },
+     {
+      "sportName": "Volleyball",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIIT Surat 2–0 IIIT Pune"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 6,
+    "iiitCode": "iiit-dharwad",
+    "iiitName": "IIIT Dharwad",
+    "points": 20,
+    "first": 1,
+    "second": 1,
+    "third": 0,
+    "fourth": 2,
+    "teamFirsts": 1,
+    "gold": 2,
+    "silver": 1,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Handball",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Finished 1st in the pool"
+     },
+     {
+      "sportName": "Basketball",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Dharwad 29–35 IIIT Pune"
+     },
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Dharwad 0–2 IIITDM Kurnool"
+     },
+     {
+      "sportName": "Powerlifting",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "5 event pts"
+     }
+    ]
+   },
+   {
+    "rank": 7,
+    "iiitCode": "iiitm-gwalior",
+    "iiitName": "IIITM Gwalior",
+    "points": 18,
+    "first": 1,
+    "second": 0,
+    "third": 2,
+    "fourth": 0,
+    "teamFirsts": 1,
+    "gold": 3,
+    "silver": 1,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Badminton",
+      "gender": "F",
+      "position": 1,
+      "points": 10,
+      "detail": "Final · IIITM Gwalior 2–0 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIIT Kota 4–15 IIITM Gwalior"
+     },
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITM Gwalior 3–0 IIIT Vadodara"
+     }
+    ]
+   },
+   {
+    "rank": 8,
+    "iiitCode": "iiit-raichur",
+    "iiitName": "IIIT Raichur",
+    "points": 15,
+    "first": 0,
+    "second": 1,
+    "third": 1,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 2,
+    "bronze": 3,
+    "breakdown": [
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 2,
+      "points": 6,
+      "detail": "Final · IIIT Raichur 1–3 IIITDM Kancheepuram"
+     },
+     {
+      "sportName": "Kabaddi",
+      "gender": "F",
+      "position": 3,
+      "points": 4,
+      "detail": "3rd place · IIITDM Kancheepuram 50–54 IIIT Raichur"
+     },
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     },
+     {
+      "sportName": "Carrom",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITDM Kurnool 2–1 IIIT Raichur"
+     }
+    ]
+   },
+   {
+    "rank": 9,
+    "iiitCode": "iiit-allahabad",
+    "iiitName": "IIIT Allahabad",
+    "points": 12,
+    "first": 0,
+    "second": 1,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 3,
+    "silver": 0,
+    "bronze": 2,
+    "breakdown": [
+     {
+      "sportName": "Aquatics",
+      "gender": "F",
+      "position": 2,
+      "points": 12,
+      "detail": "16 event pts"
+     }
+    ]
+   },
+   {
+    "rank": 10,
+    "iiitCode": "iiit-nagpur",
+    "iiitName": "IIIT Nagpur",
+    "points": 3,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 11,
+    "iiitCode": "iiit-bhopal",
+    "iiitName": "IIIT Bhopal",
+    "points": 3,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Tug of War",
+      "gender": "F",
+      "position": null,
+      "points": 3,
+      "detail": "Event cancelled · Points for registered teams"
+     }
+    ]
+   },
+   {
+    "rank": 12,
+    "iiitCode": "iiit-kota",
+    "iiitName": "IIIT Kota",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 1,
+    "breakdown": [
+     {
+      "sportName": "Kho-Kho",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIIT Kota 4–15 IIITM Gwalior"
+     }
+    ]
+   },
+   {
+    "rank": 13,
+    "iiitCode": "iiit-vadodara",
+    "iiitName": "IIIT Vadodara",
+    "points": 2,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 1,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0,
+    "breakdown": [
+     {
+      "sportName": "Table Tennis",
+      "gender": "F",
+      "position": 4,
+      "points": 2,
+      "detail": "3rd place · IIITM Gwalior 3–0 IIIT Vadodara"
+     }
+    ]
+   },
+   {
+    "rank": 0,
+    "iiitCode": "iiit-tiruchirappalli",
+    "iiitName": "IIIT Tiruchirappalli",
+    "points": 0,
+    "first": 0,
+    "second": 0,
+    "third": 0,
+    "fourth": 0,
+    "teamFirsts": 0,
+    "gold": 0,
+    "silver": 1,
+    "bronze": 2,
+    "breakdown": []
+   }
+  ]
+ },
+ "medals": [
+  {
+   "iiitCode": "iiitdm-kancheepuram",
+   "iiitName": "IIITDM Kancheepuram",
+   "gold": 29,
+   "silver": 20,
+   "bronze": 10,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Free Style · KANISHKA",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M Breast Stroke · TARUN MAMILLAPALLI",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M Free Style · YUGAN JEEVA K E",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "200 M Breast Stroke · TARUN MAMILLAPALLI",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "200 M Free Style · YUGAN JEEVA K E",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x50 M Free Style Relay",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x50 M Medley Relay",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Butterfly · ALLURI AKASH VARMA",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x50 M Mixed Free Style Relay",
+     "sportName": "Aquatics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x50 M Mixed Medley Relay",
+     "sportName": "Aquatics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "1500 M · DEVINA BALAJI",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "200 M · Dhanya",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "3000 M · Devina Balaji",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x100 M Relay",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "800 M · Devina Balaji",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Discus Throw · Shamprethi Satish Kumar",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "High Jump · Dhanyashri",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x100 M Relay",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Hurdles 110 M · BRYAN JOE",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Javelin Throw · GUNJI ASHOK",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x100 M Mixed Relay",
+     "sportName": "Athletics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x400 M Mixed Relay",
+     "sportName": "Athletics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Jabalpur 0–2 IIITDM Kancheepuram",
+     "sportName": "Carrom",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 11–9 IIITDM Kurnool",
+     "sportName": "Kho-Kho",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kurnool 9–11 IIITDM Kancheepuram",
+     "sportName": "Kho-Kho",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 2–0 IIITDM Jabalpur",
+     "sportName": "Lawn Tennis",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "72.01 KG+ · SHAMPRETHI SATISH KUMAR",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Raichur 1–3 IIITDM Kancheepuram",
+     "sportName": "Table Tennis",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kurnool 0–3 IIITDM Kancheepuram",
+     "sportName": "Volleyball",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M Back Stroke · SANTHANA SREENIVASA S",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "200 M Back Stroke · SANTHANA SREENIVASA S",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Breast Stroke · TARUN MAMILLAPALLI",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Free Style · YUGAN JEEVA K E",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M · DHANYASHRI V",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "200 M · Jayasree",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "3000 M · Krishna Priya A P",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Discus Throw · Kanishka",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Long Jump · D Yasheshvi Reddy",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Shot Put · Kanishka",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x400 M Relay",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Discus Throw · Gunji Ashok",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITM Gwalior 2–0 IIITDM Kancheepuram",
+     "sportName": "Badminton",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 43–48 IIIT Raichur",
+     "sportName": "Basketball",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Jabalpur 2–0 IIITDM Kancheepuram",
+     "sportName": "Carrom",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Swiss System · Final Ranking",
+     "sportName": "Chess",
+     "gender": "mixed"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 0–1 IIIT Kottayam",
+     "sportName": "Football",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 6–11 IIIT Dharwad",
+     "sportName": "Handball",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "52.01 to 63 KG · KANISHKA",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "63.01 to 72 KG · BHAVYA SREE SIRISOLLA",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Breast Stroke · TIANA CHOUHAN",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M Back Stroke · ALLURI AKASH VARMA",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Back Stroke · SANTHANA SREENIVASA S",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M · JAYASREE NATARAJAN",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "1500 M · SHIRISH GIROTI",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Discus Throw · Rohit A",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Shot Put · Gunji Ashok",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 73–98 IIITDM Kancheepuram",
+     "sportName": "Cricket",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Pool table",
+     "detail": "Finished 3rd in the pool",
+     "sportName": "Handball",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 1–2 IIITDM Kancheepuram",
+     "sportName": "Volleyball",
+     "gender": "F"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-dharwad",
+   "iiitName": "IIIT Dharwad",
+   "gold": 9,
+   "silver": 6,
+   "bronze": 8,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M · THARUN",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "High Jump · Megavath Ganesh Rathod",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Long Jump · THARUN",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Triple Jump · Megavath Ganesh Rathod",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Pool table",
+     "detail": "Finished 1st in the pool",
+     "sportName": "Handball",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 6–11 IIIT Dharwad",
+     "sportName": "Handball",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Dharwad 47–40 IIITM Gwalior",
+     "sportName": "Kabaddi",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Up to 52 KG · ANUSHREE S",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Dharwad 3–2 IIIT Surat",
+     "sportName": "Table Tennis",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M Free Style · DHANRAJ MATKE",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "200 M Breast Stroke · AAHIL HUSSAIN",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "200 M Free Style · DHANRAJ MATKE",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x50 M Free Style Relay",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Dharwad 29–35 IIIT Pune",
+     "sportName": "Basketball",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Sri City 2–1 IIIT Dharwad",
+     "sportName": "Lawn Tennis",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M Free Style · SRUJANA SRI DASARI",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M Breast Stroke · AAHIL HUSSAIN",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "200 M Back Stroke · AAHIL HUSSAIN",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "200 M Breast Stroke · CHIRANTHANA",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x50 M Medley Relay",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Hurdles 110 M · THARUN",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Long Jump · MEGAVATH GANESH RATHOD",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Una 70–82 IIIT Dharwad",
+     "sportName": "Basketball",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiitdm-jabalpur",
+   "iiitName": "IIITDM Jabalpur",
+   "gold": 8,
+   "silver": 11,
+   "bronze": 12,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M Free Style · AGRIMA PRASAD",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Long Jump · Sona Shiras",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M · AKASH DEEP",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "400 M · Pratik Puran",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "4x400 M Relay",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "800 M · Pratik",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Jabalpur 2–0 IIITDM Kancheepuram",
+     "sportName": "Carrom",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "63.01 to 72 KG · GANGANA A",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M Back Stroke · AGRIMA PRASAD",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Back Stroke · AGRIMA",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Butterfly · AGRIMA PRASAD",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "1500 M · PRATIK PURAN",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Hurdles 110 M · NIKHIL",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Triple Jump · Aditya",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x100 M Mixed Relay",
+     "sportName": "Athletics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x400 M Mixed Relay",
+     "sportName": "Athletics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Jabalpur 0–2 IIITDM Kancheepuram",
+     "sportName": "Carrom",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 2–0 IIITDM Jabalpur",
+     "sportName": "Lawn Tennis",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Up to 52 KG · ISHIKA",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "200 M Free Style · SAI ANIRUDH M",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x50 M Mixed Free Style Relay",
+     "sportName": "Aquatics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x50 M Mixed Medley Relay",
+     "sportName": "Aquatics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M Hurdles · MISHTHI",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "3000 M · Akanksha Modi",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "200 M · Akash Deep",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x100 M Relay",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "5000 M · Sumit",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 12–36 IIITDM Jabalpur",
+     "sportName": "Basketball",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "72.01 KG+ · AGRIMA",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "66.01 to 74 KG · MUKUND",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Up to 66 KG · PRINCE",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiitm-gwalior",
+   "iiitName": "IIITM Gwalior",
+   "gold": 8,
+   "silver": 3,
+   "bronze": 3,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Breast Stroke · ADITYA BHARDWAJ",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Free Style · ADITYA BHARDWAJ",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M · ROHITA KOTRA",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "5000 M · Shantanu",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Discus Throw · Manpreet Singh Raina",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITM Gwalior 2–0 IIITDM Kancheepuram",
+     "sportName": "Badminton",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Bhagalpur 96–99 IIITM Gwalior",
+     "sportName": "Cricket",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "52.01 to 63 KG · YAZHINI",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M Free Style · PRATIKSHA KULKARNI",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M Breast Stroke · DAKSH SHARMA",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Dharwad 47–40 IIITM Gwalior",
+     "sportName": "Kabaddi",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Butterfly · PRATIKSHA KULKARNI",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Kota 4–15 IIITM Gwalior",
+     "sportName": "Kho-Kho",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITM Gwalior 3–0 IIIT Vadodara",
+     "sportName": "Table Tennis",
+     "gender": "F"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-pune",
+   "iiitName": "IIIT Pune",
+   "gold": 5,
+   "silver": 10,
+   "bronze": 6,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Breast Stroke · MEGHANA REDDY GUDDETI",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "400 M · Savaram Dharmika",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Dharwad 29–35 IIIT Pune",
+     "sportName": "Basketball",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Pune 53–30 IIITDM Kurnool",
+     "sportName": "Kabaddi",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "74.01 to 83 KG · AMAN SHAH",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Breast Stroke · SANIKA",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Free Style · MEGHANA REDDY GUDDETI",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x50 M Medley Relay",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Back Stroke · ATHARV PATIL",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x50 M Mixed Free Style Relay",
+     "sportName": "Aquatics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x50 M Mixed Medley Relay",
+     "sportName": "Aquatics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "1500 M · SAVARAM DHARMIKA",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "800 M · Savaram Dharmika",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Pool table",
+     "detail": "Finished 2nd in the pool",
+     "sportName": "Handball",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Surat 2–0 IIIT Pune",
+     "sportName": "Volleyball",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M Back Stroke · SHRAVYA",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Back Stroke · SHRAVYA",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Free Style · SANIKA",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x50 M Free Style Relay",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Free Style · ATHARV PATIL",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "800 M · Rayhan Sayed",
+     "sportName": "Athletics",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-nagpur",
+   "iiitName": "IIIT Nagpur",
+   "gold": 5,
+   "silver": 3,
+   "bronze": 2,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M Back Stroke · NAVINYA KISHOR THOOL",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "200 M Back Stroke · NAVINYA KISHOR THOOL",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Back Stroke · NAVINYA KISHOR THOOL",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "200 M · Easu Kumar",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Guwahati 0–3 IIIT Nagpur",
+     "sportName": "Badminton",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "400 M · Badavath Saraswati",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "200 M · Bharath",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x100 M Relay",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "800 M · Badavath Saraswati",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Swiss System · Final Ranking",
+     "sportName": "Chess",
+     "gender": "mixed"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-surat",
+   "iiitName": "IIIT Surat",
+   "gold": 3,
+   "silver": 2,
+   "bronze": 1,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M Hurdles · SANDHYA",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Shot Put · Riya Hooda",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Surat 2–0 IIIT Pune",
+     "sportName": "Volleyball",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "100 M Hurdles · PRIYANKA WARIYA",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Dharwad 3–2 IIIT Surat",
+     "sportName": "Table Tennis",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Shot Put · Sandhya",
+     "sportName": "Athletics",
+     "gender": "F"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-allahabad",
+   "iiitName": "IIIT Allahabad",
+   "gold": 3,
+   "silver": 1,
+   "bronze": 6,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "100 M Back Stroke · YASHI AGRAWAL",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Back Stroke · YASHI AGRAWAL",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "50 M Butterfly · YASHI AGRAWAL",
+     "sportName": "Aquatics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Long Jump · ANVEEKSH ANUVRATI",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M Free Style · TARUN PANTHI",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Breast Stroke · YUG",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "1500 M · ANVITA KANDRU",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x100 M Relay",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "100 M · GAURAV SHINDE",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "400 M · Anveeksh Anuvrati",
+     "sportName": "Athletics",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiitdm-kurnool",
+   "iiitName": "IIITDM Kurnool",
+   "gold": 2,
+   "silver": 6,
+   "bronze": 11,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "1500 M · J VAMSI",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "66.01 to 74 KG · MOHIT REDDY",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "High Jump · Ansa N",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "5000 M · J Vamsi",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Pune 53–30 IIITDM Kurnool",
+     "sportName": "Kabaddi",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 11–9 IIITDM Kurnool",
+     "sportName": "Kho-Kho",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kurnool 9–11 IIITDM Kancheepuram",
+     "sportName": "Kho-Kho",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIITDM Kurnool 0–3 IIITDM Kancheepuram",
+     "sportName": "Volleyball",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x400 M Relay",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Dharwad 0–2 IIITDM Kurnool",
+     "sportName": "Badminton",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 2–1 IIIT Raichur",
+     "sportName": "Carrom",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 2–0 IIIT Tiruchirappalli",
+     "sportName": "Carrom",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 7–5 IIITM Gwalior",
+     "sportName": "Handball",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 43–30 IIITDM Jabalpur",
+     "sportName": "Kabaddi",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 2–0 IIIT Pune",
+     "sportName": "Lawn Tennis",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 2–0 IIITM Gwalior",
+     "sportName": "Lawn Tennis",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "52.01 to 63 KG · DHANUSARI MITHRANJALI",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "63.01 to 72 KG · DEEPIKA",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Up to 52 KG · D SAHERA SAFA",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-kottayam",
+   "iiitName": "IIIT Kottayam",
+   "gold": 2,
+   "silver": 0,
+   "bronze": 1,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 0–1 IIIT Kottayam",
+     "sportName": "Football",
+     "gender": "M"
+    },
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Up to 66 KG · AADINADHAN A R",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "83.01 KG+ · SHAURYA CHATURVEDI",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-una",
+   "iiitName": "IIIT Una",
+   "gold": 1,
+   "silver": 6,
+   "bronze": 1,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "83.01 KG+ · KRISH",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "400 M · Divyanshu",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "800 M · Divyanshu",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Javelin Throw · KARTIK",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Shot Put · Kartik",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "74.01 to 83 KG · RISHABH",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "83.01 KG+ · HANNU",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Allahabad 0–2 IIIT Una",
+     "sportName": "Football",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-raichur",
+   "iiitName": "IIIT Raichur",
+   "gold": 1,
+   "silver": 3,
+   "bronze": 4,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIITDM Kancheepuram 43–48 IIIT Raichur",
+     "sportName": "Basketball",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "High Jump · Himanshu",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "72.01 KG+ · RANVITHA REDDY",
+     "sportName": "Powerlifting",
+     "gender": "F"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Raichur 1–3 IIITDM Kancheepuram",
+     "sportName": "Table Tennis",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Discus Throw · Deepthika K",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "High Jump · Soumya",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Triple Jump · Eswarnadh",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kancheepuram 50–54 IIIT Raichur",
+     "sportName": "Kabaddi",
+     "gender": "F"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-ranchi",
+   "iiitName": "IIIT Ranchi",
+   "gold": 1,
+   "silver": 1,
+   "bronze": 2,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Swiss System · Final Ranking",
+     "sportName": "Chess",
+     "gender": "mixed"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "66.01 to 74 KG · MRIDUL KUMAR",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "50 M Butterfly · DIBYASH DEKA",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Javelin Throw · ANISH RIMIL BARLA",
+     "sportName": "Athletics",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-bhagalpur",
+   "iiitName": "IIIT Bhagalpur",
+   "gold": 1,
+   "silver": 1,
+   "bronze": 0,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "Shot Put · Deepak Choudary",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Bhagalpur 96–99 IIITM Gwalior",
+     "sportName": "Cricket",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-sri-city",
+   "iiitName": "IIIT Sri City",
+   "gold": 1,
+   "silver": 0,
+   "bronze": 2,
+   "sources": [
+    {
+     "medal": "gold",
+     "round": "Final",
+     "detail": "IIIT Sri City 2–1 IIIT Dharwad",
+     "sportName": "Lawn Tennis",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "74.01 to 83 KG · HRISHIKESH KURAPATI",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Sri City 3–1 IIIT Dharwad",
+     "sportName": "Volleyball",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-tiruchirappalli",
+   "iiitName": "IIIT Tiruchirappalli",
+   "gold": 0,
+   "silver": 1,
+   "bronze": 5,
+   "sources": [
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "4x100 M Relay",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "200 M · Shubadevi",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "Long Jump · Amidyala Sai Shruthi",
+     "sportName": "Athletics",
+     "gender": "F"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x100 M Mixed Relay",
+     "sportName": "Athletics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "4x400 M Mixed Relay",
+     "sportName": "Athletics",
+     "gender": "mixed"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Raichur 5–10 IIIT Tiruchirappalli",
+     "sportName": "Kho-Kho",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-bhopal",
+   "iiitName": "IIIT Bhopal",
+   "gold": 0,
+   "silver": 1,
+   "bronze": 3,
+   "sources": [
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "50 M Butterfly · TANUSH LUKHA",
+     "sportName": "Aquatics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "High Jump · Piyush Rajput",
+     "sportName": "Athletics",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIITDM Kurnool 2–3 IIIT Bhopal",
+     "sportName": "Badminton",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "3rd place",
+     "detail": "IIIT Pune 0–3 IIIT Bhopal",
+     "sportName": "Table Tennis",
+     "gender": "M"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-kota",
+   "iiitName": "IIIT Kota",
+   "gold": 0,
+   "silver": 1,
+   "bronze": 1,
+   "sources": [
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "Up to 66 KG · ARMAAN YADAV",
+     "sportName": "Powerlifting",
+     "gender": "M"
+    },
+    {
+     "medal": "bronze",
+     "round": "Final",
+     "detail": "400 M · Himani",
+     "sportName": "Athletics",
+     "gender": "F"
+    }
+   ]
+  },
+  {
+   "iiitCode": "iiit-guwahati",
+   "iiitName": "IIIT Guwahati",
+   "gold": 0,
+   "silver": 1,
+   "bronze": 0,
+   "sources": [
+    {
+     "medal": "silver",
+     "round": "Final",
+     "detail": "IIIT Guwahati 0–3 IIIT Nagpur",
+     "sportName": "Badminton",
+     "gender": "M"
+    }
+   ]
+  }
+ ]
+}

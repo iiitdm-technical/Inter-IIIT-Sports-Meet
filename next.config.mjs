@@ -34,6 +34,10 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // The live scores server was retired after the meet; send old links to the final results.
+    return [{ source: "/live", destination: "/results", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
